@@ -3,6 +3,10 @@ $(document).ready(function() {
     $('#overtimeTable').DataTable({
         order: [] // Disable default sorting
     });
+
+    $('#approveOT').hide();
+    $('#disapproveOT').hide();
+    $('.reviewerSection').hide();
     
     // VIEW FILED OT
     var array = [];
@@ -31,13 +35,24 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
-                    // $('#viewStatus').val(res.data.status == 1 ? 'Approved' : 'Disapproved');
+                    $('#viewPurpose').val(res.data.reason);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
+                    $('#viewRemarks').val(res.data.remarks);
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
                     if (res.data.isPaid == 1 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Paid)');
                     }
                     else if (res.data.isPaid == 0 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Unpaid)');
+                    }
+                    else {
+                        $('#viewStatus').val('Disapproved');
                     }
                     $('#approveOT').hide();
                     $('#disapproveOT').hide();
@@ -51,8 +66,13 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
+                    
+                    if (($('#viewerDesignationID').val() == 5) || ($('#viewerDesignationID').val() == 11)) {
+                        $('#approveOT').show();
+                        $('#disapproveOT').show();
+                    }
                     $('#viewFiledOTModal').modal('show');
                 }
             }
@@ -213,13 +233,24 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
-                    // $('#viewStatus').val(res.data.status == 1 ? 'Approved' : 'Disapproved');
+                    $('#viewPurpose').val(res.data.reason);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
+                    $('#viewRemarks').val(res.data.remarks);
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
                     if (res.data.isPaid == 1 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Paid)');
                     }
                     else if (res.data.isPaid == 0 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Unpaid)');
+                    }
+                    else {
+                        $('#viewStatus').val('Disapproved)');
                     }
                     $('#approveOT').hide();
                     $('#disapproveOT').hide();
@@ -232,7 +263,7 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
                 }
             }

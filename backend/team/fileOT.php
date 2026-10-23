@@ -12,7 +12,6 @@
     $purpose = $_POST['purpose'];
 
     // INSERT TO tbl_filedot
-    // mysqli_query($conn, $employees->fileOT($employeeID, $otDate, $otType, $fromTime, $toTime, $purpose));
     mysqli_query($conn, $employees->fileOT($user, $otDate, $otType, $fromTime, $toTime, $purpose));
 
     // GET LAST ID
