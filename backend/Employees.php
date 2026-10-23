@@ -275,7 +275,7 @@
                 SELECT requestID, dateFiled, otDate, otType,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -290,7 +290,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -319,7 +319,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -335,7 +335,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -352,7 +352,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -371,7 +371,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -387,16 +387,25 @@
             return $request;
         }
 
-        public function approveFiledOT($requestID, $isPaid) {
+        public function approveFiledOT($requestID, $isPaid, $remarks, $reviewedBy) {
             $request = "
-                UPDATE ".$this->filedOT." SET status = 1, isPaid = $isPaid
+                UPDATE ".$this->filedOT." SET 
+                status = 1, 
+                isPaid = $isPaid, 
+                reviewedBy = '$reviewedBy',
+                reviewedAt = CURRENT_TIMESTAMP,
+                remarks = '$remarks'
                 WHERE requestID = '$requestID'";
             return $request;
         }
 
-        public function disapproveFiledOT($requestID) {
+        public function disapproveFiledOT($requestID, $remarks, $reviewedBy) {
             $request = "
-                UPDATE ".$this->filedOT." SET status = 0
+                UPDATE ".$this->filedOT." SET 
+                status = 0, 
+                reviewedBy = '$reviewedBy',
+                reviewedAt = CURRENT_TIMESTAMP,
+                remarks = '$remarks'
                 WHERE requestID = '$requestID'";
             return $request;
         }
@@ -1415,15 +1424,19 @@
 
         public function getOTInfo($otID) {
             $request = "
-                SELECT requestID, employeeID, remarks, status, otType, designationID,
+                SELECT requestID, employees.employeeID, remarks, status, otType, employees.designationID,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime, isPaid,
-                CONCAT(firstName, ' ', lastName) AS employeeName,
+                CONCAT(employees.firstName, ' ', employees.lastName) AS employeeName,
                 DATE_FORMAT(dateFiled, '%M %d, %Y') AS dateFiled, 
-                DATE_FORMAT(otDate, '%M %d, %Y') AS otDate
+                DATE_FORMAT(otDate, '%M %d, %Y') AS otDate,
+                reason, CONCAT(reviewer.firstName, ' ', reviewer.lastName) AS reviewedBy,
+                DATE_FORMAT(reviewedAt, '%b %d, %Y %h:%i %p') AS reviewedAt
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
+                LEFT JOIN ".$this->employees." AS reviewer
+                ON reviewer.id = filedOT.reviewedBy
                 WHERE requestID = '$otID'";
             return $request;
         }
@@ -1433,10 +1446,10 @@
             return $leaveType;
         }
 
-        public function fileOT($employeeID, $otDate, $otType, $fromTime, $toTime, $remarks) {
+        public function fileOT($employeeID, $otDate, $otType, $fromTime, $toTime, $reason) {
             $fileOT = "
-                INSERT INTO ".$this->filedOT." (empID, dateFiled, otDate, otType, fromTime, toTime, remarks)
-                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$otDate', '$otType', '$fromTime', '$toTime', '$remarks')";
+                INSERT INTO ".$this->filedOT." (empID, dateFiled, otDate, otType, fromTime, toTime, reason)
+                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$otDate', '$otType', '$fromTime', '$toTime', '$reason')";
             return $fileOT;
         }
 

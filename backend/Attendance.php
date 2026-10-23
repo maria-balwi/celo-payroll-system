@@ -685,7 +685,7 @@
                 SELECT * FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
-                WHERE employees.designationID IN (4,11) 
+                WHERE employees.departmentID = 1
                 AND status IS NULL
                 AND e_status = 'Active'";
             return $pendingOvertimes;
