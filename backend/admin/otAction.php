@@ -9,7 +9,9 @@
     $isPaid = $_POST['isPaid'];
 
     if ($action == "approve") {
-        mysqli_query($conn, $employees->approveFiledOT($ot_id, $isPaid));
+        $remarks = "Approved by " . $_SESSION['employeeName'];
+        $reviewedBy = $_SESSION['id'];
+        mysqli_query($conn, $employees->approveFiledOT($ot_id, $isPaid, $remarks, $reviewedBy));
 
         // GET AFFECTED USER
         $query = mysqli_query($conn, $employees->viewOTInfo($ot_id));
@@ -29,7 +31,9 @@
     }
 
     else if ($action == "disapprove") {
-        mysqli_query($conn, $employees->disapproveFiledOT($ot_id));
+        $remarks = "Disapproved by " . $_SESSION['employeeName'];
+        $reviewedBy = $_SESSION['id'];
+        mysqli_query($conn, $employees->disapproveFiledOT($ot_id, $remarks, $reviewedBy));
 
         // GET AFFECTED USER
         $query = mysqli_query($conn, $employees->viewOTInfo($ot_id));

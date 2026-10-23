@@ -8,6 +8,7 @@ $(document).ready(function() {
 
     $('#approveOT').hide();
     $('#disapproveOT').hide();
+    $('.reviewerSection').hide();
     
     // VIEW FILED OT
     var array = [];
@@ -38,16 +39,29 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
-                    // $('#viewStatus').val(res.data.status == 1 ? 'Approved' : 'Disapproved');
+                    $('#viewPurpose').val(res.data.reason);
+
                     if (res.data.isPaid == 1 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Paid)');
                     }
                     else if (res.data.isPaid == 0 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Unpaid)');
                     }
+                    else {
+                        $('#viewStatus').val('Disapproved');
+                    }
+
+                    $('#viewRemarks').val(res.data.remarks);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
                     $('#approveOT').hide();
                     $('#disapproveOT').hide();
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
                     $('#viewFiledOTModal').modal('show');
                 }
                 else if (res.status == 200 && (userDept == 3 && res.data.status == null)) {
@@ -58,7 +72,7 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
                     $('#viewFiledOTModal').modal('show');
 
@@ -75,7 +89,7 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
                     $('#approveOT').show();
                     $('#disapproveOT').show();
@@ -239,16 +253,29 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
-                    // $('#viewStatus').val(res.data.status == 1 ? 'Approved' : 'Disapproved');
+                    $('#viewPurpose').val(res.data.reason);
+
                     if (res.data.isPaid == 1 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Paid)');
                     }
                     else if (res.data.isPaid == 0 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Unpaid)');
                     }
+                    else {
+                        $('#viewStatus').val('Disapproved');
+                    }
+
+                    $('#viewRemarks').val(res.data.remarks);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
                     $('#approveOT').hide();
                     $('#disapproveOT').hide();
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
                 }
                 else if (res.status == 200 && (userDept == 3 && res.data.status == null)) {
                     $('#viewFiledOTID').val(res.data.requestID);
@@ -258,7 +285,7 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
 
                     if (res.isCheck) {
@@ -274,7 +301,7 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
                     $('#approveOT').show();
                     $('#disapproveOT').show();
