@@ -37,7 +37,7 @@
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">From</th>
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">To</th>
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Employee Name</th>
-                                <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose / Remarks</th>
+                                <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose / Reason</th>
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                             </tr>
                         </thead>
@@ -64,7 +64,7 @@
                                             $OT_fromTime = $otDetails['fromTime'];
                                             $OT_toTime = $otDetails['toTime'];
                                             $OT_employeeName = $otDetails['employeeName'];
-                                            $OT_remarks = $otDetails['remarks'];
+                                            $OT_reason = $otDetails['reason'];
                                             $OT_status = $otDetails['status'];
 
                                             $OT_dateFiled = formatDate($OT_dateFiled);
@@ -77,7 +77,7 @@
                                             echo "<td class = ' whitespace-nowrap'>" . $OT_fromTime . "</td>";
                                             echo "<td class = ' whitespace-nowrap'>" . $OT_toTime . "</td>";
                                             echo "<td class = ' whitespace-nowrap'>" . $OT_employeeName . "</td>";
-                                            echo "<td class = ' whitespace-nowrap'>" . $OT_remarks . "</td>";
+                                            echo "<td class = ' whitespace-nowrap'>" . $OT_reason . "</td>";
                                             if ($OT_status == null) {
                                                 echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Pending</p></td>";
                                             }
@@ -101,7 +101,7 @@
                                             $OT_fromTime = $otDetails['fromTime'];
                                             $OT_toTime = $otDetails['toTime'];
                                             $OT_employeeName = $otDetails['employeeName'];
-                                            $OT_remarks = $otDetails['remarks'];
+                                            $OT_reason = $otDetails['reason'];
                                             $OT_status = $otDetails['status'];
 
                                             $OT_dateFiled = formatDate($OT_dateFiled);
@@ -114,7 +114,7 @@
                                             echo "<td class = ' whitespace-nowrap'>" . $OT_fromTime . "</td>";
                                             echo "<td class = ' whitespace-nowrap'>" . $OT_toTime . "</td>";
                                             echo "<td class = ' whitespace-nowrap'>" . $OT_employeeName . "</td>";
-                                            echo "<td class = ' whitespace-nowrap'>" . $OT_remarks . "</td>";
+                                            echo "<td class = ' whitespace-nowrap'>" . $OT_reason . "</td>";
 
                                             if ($OT_status == null) {
                                                 echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Pending</p></td>";
@@ -141,7 +141,7 @@
                                         $OT_fromTime = $otDetails['fromTime'];
                                         $OT_toTime = $otDetails['toTime'];
                                         $OT_employeeName = $otDetails['employeeName'];
-                                        $OT_remarks = $otDetails['remarks'];
+                                        $OT_reason = $otDetails['reason'];
                                         $OT_status = $otDetails['status'];
 
                                         $OT_dateFiled = formatDate($OT_dateFiled);
@@ -154,7 +154,7 @@
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_fromTime . "</td>";
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_toTime . "</td>";
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_employeeName . "</td>";
-                                        echo "<td class = ' whitespace-nowrap'>" . $OT_remarks . "</td>";
+                                        echo "<td class = ' whitespace-nowrap'>" . $OT_reason . "</td>";
 
                                         if ($OT_status == null) {
                                             echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Pending</p></td>";
@@ -186,6 +186,7 @@
                         <div class="modal-header">
                             <h1 class="modal-title fs-5" id="userFormLabel">View Filed OT</h1>
                             <input type="hidden" id="viewFiledOTID">
+                            <input type="hidden" id="viewerDesignationID" value="<?php echo $_SESSION['designationID']; ?>">
                         </div>
                         <div class="modal-body">
                             <div class="row g-3 mb-1">
@@ -256,13 +257,43 @@
                             
                             <div class="row g-3 mb-1">
                                 <div class="col-12">
-                                    <label for="viewPurpose">Purpose / Remarks:</label>
+                                    <label for="viewPurpose">Purpose / Reason:</label>
                                 </div>
                             </div>
 
                             <div class="row g-3 mb-2">
                                 <div class="col-12">
                                     <textarea type="text" id="viewPurpose" name="viewPurpose" placeholder="Purpose" rows="3" class="form-control" disabled readonly></textarea>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-2 reviewerSection">
+                                <div class="col-6">
+                                    <label for="viewReviewedBy">Reviewed By:</label>
+                                </div>
+                                <div class="col-6">
+                                    <label for="viewReviewedAt">Reviewed At:</label>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-2 reviewerSection">
+                                <div class="col-6">
+                                    <input type="text" class="form-control" id="viewReviewedBy" disabled>
+                                </div>
+                                <div class="col-6">
+                                    <input type="text" class="form-control" id="viewReviewedAt" disabled>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-1 reviewerSection">
+                                <div class="col-12">
+                                    <label for="viewRemarks">Remarks:</label>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-2 reviewerSection">
+                                <div class="col-12">
+                                    <input type="text" class="form-control" id="viewRemarks" disabled>
                                 </div>
                             </div>
                         </div>
@@ -304,7 +335,12 @@
                                             <option selected disabled>Choose User</option>
                                             <?php
                                                 if ($_SESSION['departmentID'] == 1) {
-                                                    $allEmployee = mysqli_query($conn, $employees->viewAllOperations());
+                                                    if ($_SESSION['designationID'] == 5) {
+                                                        $allEmployee = mysqli_query($conn, $employees->viewAllOperations());
+                                                    }
+                                                    else {
+                                                        $allEmployee = mysqli_query($conn, $employees->viewOperationsTLTeam($_SESSION['teamID']));
+                                                    }
                                                 } else {
                                                     $allEmployee = mysqli_query($conn, $employees->viewAllIT());
                                                 }
@@ -362,13 +398,13 @@
                                 
                                 <div class="row g-3 mb-2">
                                     <div class="col-12">
-                                        <label for="purpose">Purpose / Remarks:</label>
+                                        <label for="purpose">Purpose / Reason:</label>
                                     </div>
                                 </div>
 
                                 <div class="row g-3 mb-2">
                                     <div class="col-12">
-                                        <textarea type="text" id="purpose" name="purpose" placeholder="Purpose / Remarks" rows="3" class="form-control" required></textarea>
+                                        <textarea type="text" id="purpose" name="purpose" placeholder="Purpose / Reason" rows="3" class="form-control" required></textarea>
                                     </div>
                                 </div>
                             </div>
