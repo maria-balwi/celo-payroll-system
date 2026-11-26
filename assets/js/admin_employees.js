@@ -39,7 +39,7 @@ $(document).ready(function () {
         $("#updateEmployeeModal button").prop("disabled", false);
     }
 
-    if ($("#adminID").val() == 9 || $("#adminID").val() == 8 || $("#adminID").val() == 15) {
+    if ($("#adminID").val() == 9 || $("#adminID").val() == 8 || $("#adminID").val() == 15 || $("#adminID").val() == 19) {
         $("#btnAddEmployee").show();
         $("#btnUpdateEmployee").show();
         $("#btnResignEmployee").show();
