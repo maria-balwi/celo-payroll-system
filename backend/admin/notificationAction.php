@@ -31,11 +31,7 @@
             if (in_array($_FILES['notificationPhoto']['type'], $allowedTypes)) {
                 if (move_uploaded_file($_FILES['notificationPhoto']['tmp_name'], $uploadFile)) {
                     // ADD NOTIFICATION QUERY
-                    mysqli_query($conn, $employees->addNotification($title, $photoPath, $empID));
-
-                    $lastIDQuery = mysqli_query($conn, $employees->viewLastNotificationAdded());
-                    $lastIDResult = mysqli_fetch_array($lastIDQuery);
-                    $lastID = $lastIDResult['notificationID'];
+                    $lastID = $employees->addNotification($conn, $title, $photoPath, $empID);
 
                     $em = "Memo Added Successfully";
                     $error = ['error' => 0, 'id' => $lastID, 'em' => $em];
@@ -44,7 +40,7 @@
                     $at_empID = $_SESSION['id'];
                     $at_module = "Admin - Memo Module";
                     $at_action = "Added New Notification";
-                    mysqli_query($conn, $employees->auditTrailMemo($at_empID, $at_module, $at_action, $lastID));
+                    $employees->auditTrailMemo($conn, $at_empID, $at_module, $at_action, $lastID);
 
                 } else {
                     $em = "Failed to move uploaded file.";
@@ -90,7 +86,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Memo Module";
             $at_action = "Updated Notification";
-            mysqli_query($conn, $employees->auditTrailMemo($at_empID, $at_module, $at_action, $notificationID));
+            $employees->auditTrailMemo($conn, $at_empID, $at_module, $at_action, $lastID);
         }
         else {
             if (!isset($_FILES['uploadPhoto']) || $_FILES['uploadPhoto']['error'] !== UPLOAD_ERR_OK) {
@@ -129,7 +125,7 @@
                         $at_empID = $_SESSION['id'];
                         $at_module = "Admin - Memo Module";
                         $at_action = "Updated Notification";
-                        mysqli_query($conn, $employees->auditTrailMemo($at_empID, $at_module, $at_action, $notificationID));
+                        $employees->auditTrailMemo($conn, $at_empID, $at_module, $at_action, $lastID);
                     } else {
                         $em = "Failed to move uploaded file.";
                         $error = ['error' => 2, 'em' => $em];
@@ -160,7 +156,7 @@
         $at_empID = $_SESSION['id'];
         $at_module = "Admin - Memo Module";
         $at_action = "Deleted Notification";
-        mysqli_query($conn, $employees->auditTrailMemo($at_empID, $at_module, $at_action, $notificationID));
+        $employees->auditTrailMemo($conn, $at_empID, $at_module, $at_action, $lastID);
         
         // DELETE NOTIFICATION PHOTO
         if (file_exists($file)) {

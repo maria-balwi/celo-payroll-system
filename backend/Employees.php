@@ -775,11 +775,28 @@
             return $employees;
         }
  
-        public function addNotification($title, $photoPath, $createdBy) {
-            $addNotification = "
-                INSERT INTO {$this->notifications} (title, photo_path, created_by, created_at)
-                VALUES ('{$title}', '{$photoPath}', '{$createdBy}', CURRENT_TIMESTAMP)";
-            return $addNotification;
+        public function addNotification($conn, $title, $photoPath, $createdBy) {
+            $stmt = $conn->prepare("
+                INSERT INTO tbl_notifications (title, photo_path, created_by, created_at)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "ssi", 
+                $title,
+                $photoPath,
+                $createdBy
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->insert_id;
         }
 
         public function viewLastNotificationAdded() {
@@ -2384,11 +2401,30 @@
             return $auditTrail;
         }
 
-        public function auditTrailMemo($empID, $module, $action, $notificationID) {
-            $auditTrail = "
-                INSERT INTO ".$this->auditTrail." (date, empID, module, action, notificationID)
-                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$notificationID')";
-            return $auditTrail;
+        public function auditTrailMemo($conn, $empID, $module, $action, $notificationID) {
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->auditTrail."
+                (date, empID, module, action, notificationID)
+                VALUES (CURRENT_TIMESTAMP, ?, ?, ?, ?)
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "issi", 
+                $empID, 
+                $module, 
+                $action, 
+                $notificationID
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return true;
         }
 
         public function auditTrailPasswordReset($empID, $module, $action) {

@@ -81,7 +81,7 @@
         }
     }
 
-    mysqli_query($conn, $employees->auditTrailMemo($adminID, "Admin - Memo Module", "Sent Missing Requirements Notices", 0));
+    $employees->auditTrailMemo($conn, $adminID, "Admin - Memo Module", "Sent Missing Requirements Notices", 0);
 
     echo json_encode(['error' => 0, 'em' => "Created: $created, Updated: $updated, Cleared: $cleared"]);
     exit();
