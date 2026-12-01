@@ -799,15 +799,81 @@
             return $stmt->insert_id;
         }
 
-        public function viewLastNotificationAdded() {
-            $notification = "
-                SELECT * FROM {$this->notifications}
-                WHERE target_empID IS NULL
-                ORDER BY notificationID DESC
-                LIMIT 1";
-            return $notification;
-        }
+        public function saveNotificationImage($file, $uploadDir) {
+            $maxSize = 5 * 1024 * 1024; // 5MB
+            $maxWidth = 3000;
+            $maxHeight = 3000;
 
+            if (!isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
+                throw new Exception("Image upload failed: " . $file['error']);
+            }
+
+            if ($file['size'] <= 0 || $file['size'] > $maxSize) {
+                throw new Exception("Invalid image size: " . $file['size']);
+            }
+
+            if (!is_uploaded_file($file['tmp_name'])) {
+                throw new Exception("Invalid uploaded file.");
+            }
+
+            // INSPECT ACTUAL FILE CONTENTS
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file($file['tmp_name']);
+
+            $allowedMime = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png'
+            ];
+
+            if (!in_array($mime, array_keys($allowedMime))) {
+                throw new Exception("Only JPEG and PNG images are allowed");
+            }
+
+            // VERIFY IMAGE STRUCTURE
+            $imageInfo = getimagesize($file['tmp_name']);
+
+            if ($imageInfo === false) {
+                throw new Exception("Uploaded file is not a valid image.");
+            }
+
+            $width = $imageInfo[0];
+            $height = $imageInfo[1];
+
+            if ($width <= 0 || $height <= 0 || $width > $maxWidth || $height > $maxHeight) {
+                throw new Exception("Invalid image dimensions: {$width}x{$height}");
+            }
+
+            // DECODE THE IMAGE
+            $image = imagecreatefromstring(file_get_contents($file['tmp_name']));
+
+            if ($image === false) {
+                throw new Exception("Unable to process image.");
+            }
+
+            // CREATE THE UPLOAD DIRECTORY IF NECESSARY
+            if (!is_dir($uploadDir)) {
+                if (!mkdir($uploadDir, 0750, true)) {
+                    imagedestroy($image);
+                    throw new Exception("Unable to create upload directory.");
+                }
+            }
+
+            // NEVER USE THE SUBMITTED TITLE OR ORIGINAL FILENAME
+            $newFileName = bin2hex(random_bytes(16)) . '.png';
+            $destination = rtrim($uploadDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $newFileName;
+
+            // SAVE A NEWLY ENCODED PNG
+            $saved = imagepng($image, $destination, 6);
+
+            imagedestroy($image);
+
+            if (!$saved) {
+                throw new Exception("Failed to save the image.");
+            }
+
+            return $newFileName;
+        }
+        
         public function getNotificationInfo($notificationID) {
             $notification = "
                 SELECT * FROM {$this->notifications} AS notification
