@@ -320,7 +320,7 @@
                             $activated = 0;
                             $status = "Active";
 
-                            mysqli_query($conn, $users->addUser($lastID, $levelID, $userPassword, $activated, $status));
+                            $users->addUser($conn, $employeeID, $levelID, $password, $activated, $status);
 
                             $inserted++;
                         }
@@ -344,14 +344,13 @@
                         $errorSummary = groupErrors($errors);
 
                         // LOG BATCH UPLOAD
-                        mysqli_query($conn, $payroll->logBatchUpload($fileName, $_SESSION['id'], $inserted, $errorCount, $totalRows, $batchUploadStatus));
+                        $batchUpload_lastID = $payroll->logBatchUpload($conn, $fileName, $_SESSION['id'], $inserted, $errorCount, $totalRows, $batchUploadStatus);
                         
-                        // echo json_encode([
-                        //     'error' => 0,
-                        //     'em' => "Inserted $inserted rows successfully",
-                        //     'status' => $batchUploadStatus,
-                        //     'warnings' => $errors
-                        // ]);
+                        // AUDIT TRAIL
+                        $at_empID = $_SESSION['id'];
+                        $at_module = "Admin - Employees Module";
+                        $at_action = "Successful Batch Upload of Employees";
+                        mysqli_query($conn, $employees->auditTrailPayroll($at_empID, $at_module, $at_action));
 
                         echo json_encode([
                             'error' => $errorCount > 0 ? 1 : 0,
@@ -369,12 +368,14 @@
                         $errorSummary = groupErrors($errors);
 
                         // LOG BATCH UPLOAD
-                        mysqli_query($conn, $payroll->logBatchUpload($fileName, $_SESSION['id'], 0, count($errors) ? : 1, $totalRows, 'Failed'));
+                        $batchUpload_lastID = $payroll->logBatchUpload($conn, $fileName, $_SESSION['id'], 0, count($errors) ? : 1, $totalRows, 'Failed');
+                        
+                        // AUDIT TRAIL
+                        $at_empID = $_SESSION['id'];
+                        $at_module = "Admin - Employees Module";
+                        $at_action = "Failed Batch Upload of Employees";
+                        mysqli_query($conn, $employees->auditTrailPayroll($at_empID, $at_module, $at_action));
 
-                        // echo json_encode([
-                        //     'error' => 1,
-                        //     'em' => 'Upload failed: ' . $e->getMessage()
-                        // ]);
                         echo json_encode([
                             'error' => 1,
                             'em' => 'Upload failed: ' . $e->getMessage(),

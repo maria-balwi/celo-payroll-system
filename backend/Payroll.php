@@ -3494,11 +3494,40 @@
             } 
         }
 
-        public function logBatchUpload($fileName, $uploadedBy_empID, $approvedRows, $errors, $totalRows, $status) {
-            $logBatchUpload = "
-                INSERT INTO ".$this->batchUpload." (fileName, timeStamp, uploadedBy_empID, approvedRows, errors, totalRows, status)
-                VALUES ('$fileName', CURRENT_TIMESTAMP(), '$uploadedBy_empID', '$approvedRows', '$errors', '$totalRows', '$status')";
-            return $logBatchUpload;
+        public function logBatchUpload($conn, $fileName, $uploadedBy_empID, $approvedRows, $errors, $totalRows, $status) {
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->batchUpload." 
+                (
+                    fileName, 
+                    timeStamp, 
+                    uploadedBy_empID, 
+                    approvedRows, 
+                    errors, 
+                    totalRows, 
+                    status
+                )
+                VALUES (?, CURRENT_TIMESTAMP(), ?, ?, ?, ?, ?)
+            "); 
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "siiiis",
+                $fileName, 
+                $uploadedBy_empID, 
+                $approvedRows, 
+                $errors, 
+                $totalRows, 
+                $status
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->insert_id;
         }
 
         public function logSchedUpload($fileName, $uploadedBy_empID, $approvedRows, $errors, $totalRows, $status) {

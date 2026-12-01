@@ -189,11 +189,37 @@
             return $user;
         }
 
-        public function addUser($employeeID, $levelID, $password, $activated, $status) {
-            $addUser = "
-                INSERT INTO ".$this->users." (empID, levelID, password, activated, status)
-                VALUES ('$employeeID', '$levelID', '$password', '$activated', '$status')";
-            return $addUser;
+        public function addUser($conn,$employeeID, $levelID, $password, $activated, $status) {
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->users." 
+                (
+                    empID, 
+                    levelID, 
+                    password, 
+                    activated, 
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?)
+            ");
+            
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "iisis", 
+                $employeeID, 
+                $levelID, 
+                $password, 
+                $activated, 
+                $status
+            );
+            
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->insert_id;
         }
 
         public function getUserInfo($userID) {
