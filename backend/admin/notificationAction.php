@@ -71,7 +71,7 @@
                 $photoPath = $webPath . $newFileName;
             }
 
-            mysqli_query($conn, $employees->updateNotification($notificationID, $updateTitle, $photoPath));
+            $employees->updateNotification($conn, $notificationID, $updateTitle, $photoPath);
 
             // REMOVE OLD PHOTO ONLY AFTER THE DB UPDATE SUCCEEDED
             if ($isUploadPhoto == 1) {
@@ -88,7 +88,7 @@
             $row = mysqli_fetch_array(mysqli_query($conn, $employees->getNotificationInfo($notificationID)));
             if (!$row) throw new Exception("Notification not found.");
 
-            mysqli_query($conn, $employees->deleteNotification($notificationID));
+            $employees->deleteNotification($conn, $notificationID);
             removeStoredPhoto($uploadDir, $row['photo_path']);
 
             $employees->auditTrailMemo($conn, $_SESSION['id'], "Admin - Memo Module", "Deleted Notification", $notificationID);
