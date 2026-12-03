@@ -883,20 +883,48 @@
             return $notification;
         }
 
-        public function updateNotification ($notificationID, $title, $photoPath) {
-            $notification = "
-                UPDATE {$this->notifications} SET
-                title = '$title', 
-                photo_path = '$photoPath'
-                WHERE notificationID = '$notificationID'";
-            return $notification;
+        public function updateNotification ($conn, $notificationID, $title, $photoPath) {
+            $stmt = $conn->prepare("
+                UPDATE {$this->notifications} 
+                SET title = ?, photo_path = ?, updated_at = CURRENT_TIMESTAMP
+                WHERE notificationID = ?
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "ssi", 
+                $title,
+                $photoPath,
+                $notificationID
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->affected_rows;
         }
 
-        public function deleteNotification ($notificationID) {
-            $notification = "
+        public function deleteNotification ($conn, $notificationID) {
+            $stmt = $conn->prepare("
                 DELETE FROM {$this->notifications} 
-                WHERE notificationID = '$notificationID'";
-            return $notification;
+                WHERE notificationID = ?
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param("i", $notificationID);
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->affected_rows;
         }
 
         public function viewPersonnel() {
