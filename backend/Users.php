@@ -206,7 +206,7 @@
                 throw new Exception("Failed to prepare statement: " . $conn->error);
             }
 
-            $stmt->bind_param(
+            $stmt->bind_param(  
                 "iisis", 
                 $employeeID, 
                 $levelID, 
