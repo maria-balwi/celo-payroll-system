@@ -22,6 +22,9 @@ $(document).ready(function() {
     var employeeTable = $('#employeesTable').DataTable();
     employeeTable.order([[0, "desc"]]).draw();
 
+    var batchTable = $('#batchTable').DataTable();
+    batchTable.order([[0, "desc"]]).draw();
+
     var payrollTable = $("#payrollTable").DataTable();
     payrollTable.order([[0, "desc"]]).draw();
 
@@ -46,8 +49,11 @@ $(document).ready(function() {
     var notificationsTable = $("#notificationsTable").DataTable();
     notificationsTable.order([[0, "desc"]]).draw();
     
-    var passwordResetTable = $("#passwordResetTable").DataTable();
-    passwordResetTable.order([[0, "desc"]]).draw();
+    var forgotPasswordTable = $("#forgotPasswordTable").DataTable();
+    forgotPasswordTable.order([[0, "desc"]]).draw();
+    
+    var changePasswordTable = $("#changePasswordTable").DataTable();
+    changePasswordTable.order([[0, "desc"]]).draw();
 
     var payslipTable = $("#payslipTable").DataTable();
     payslipTable.order([[0, "desc"]]).draw();

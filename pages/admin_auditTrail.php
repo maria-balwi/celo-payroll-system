@@ -24,6 +24,14 @@
                                 <button class="nav-link active uncheck" id="pills-employee-tab" data-bs-toggle="pill" data-bs-target="#pills-employee" type="button" role="tab" aria-controls="pills-employee" aria-selected="true">Employee</button>
                             </li>
                             <li class="nav-item" role="presentation">
+                                <!--BATCH UPLOAD BUTTON-->
+                                <button class="nav-link uncheck" id="pills-batch-tab" data-bs-toggle="pill" data-bs-target="#pills-batch" type="button" role="tab" aria-controls="pills-batch" aria-selected="false">Batch Upload</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <!--USERS BUTTON-->
+                                <button class="nav-link uncheck" id="pills-users-tab" data-bs-toggle="pill" data-bs-target="#pills-users" type="button" role="tab" aria-controls="pills-users" aria-selected="false">Users</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
                                 <!--LEAVE BUTTON-->
                                 <button class="nav-link uncheck" id="pills-leave-tab" data-bs-toggle="pill" data-bs-target="#pills-leave" type="button" role="tab" aria-controls="pills-leave" aria-selected="false">Leave</button>
                             </li>
@@ -36,10 +44,6 @@
                                 <button class="nav-link uncheck" id="pills-overtime-tab" data-bs-toggle="pill" data-bs-target="#pills-overtime" type="button" role="tab" aria-controls="pills-overtime" aria-selected="false">Overtime</button>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <!--PAYROLL BUTTON-->
-                                <button class="nav-link uncheck" id="pills-payroll-tab" data-bs-toggle="pill" data-bs-target="#pills-payroll" type="button" role="tab" aria-controls="pills-payroll" aria-selected="false">Payroll</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
                                 <!--ADJUSTMENTS BUTTON-->
                                 <button class="nav-link uncheck" id="pills-adjustments-tab" data-bs-toggle="pill" data-bs-target="#pills-adjustments" type="button" role="tab" aria-controls="pills-adjustments" aria-selected="false">Salary Adjustments</button>
                             </li>
@@ -48,20 +52,24 @@
                                 <button class="nav-link uncheck" id="pills-disputes-tab" data-bs-toggle="pill" data-bs-target="#pills-disputes" type="button" role="tab" aria-controls="pills-disputes" aria-selected="false">Disputes</button>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <!--USERS BUTTON-->
-                                <button class="nav-link uncheck" id="pills-users-tab" data-bs-toggle="pill" data-bs-target="#pills-users" type="button" role="tab" aria-controls="pills-users" aria-selected="false">Users</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
                                 <!--MEMO BUTTON-->
                                 <button class="nav-link uncheck" id="pills-memo-tab" data-bs-toggle="pill" data-bs-target="#pills-memo" type="button" role="tab" aria-controls="pills-memo" aria-selected="false">Memo</button>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <!--PASSWORD BUTTON-->
-                                <button class="nav-link uncheck" id="pills-password-tab" data-bs-toggle="pill" data-bs-target="#pills-password" type="button" role="tab" aria-controls="pills-password" aria-selected="false">Password Reset</button>
+                                <!--PAYROLL BUTTON-->
+                                <button class="nav-link uncheck" id="pills-payroll-tab" data-bs-toggle="pill" data-bs-target="#pills-payroll" type="button" role="tab" aria-controls="pills-payroll" aria-selected="false">Payroll</button>
                             </li>
                             <li class="nav-item" role="presentation">
                                 <!--PAYSLIP BUTTON-->
                                 <button class="nav-link uncheck" id="pills-payslip-tab" data-bs-toggle="pill" data-bs-target="#pills-payslip" type="button" role="tab" aria-controls="pills-payslip" aria-selected="false">Payslip</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <!--CHANGE PASSWORD BUTTON-->
+                                <button class="nav-link uncheck" id="pills-password-tab" data-bs-toggle="pill" data-bs-target="#pills-password" type="button" role="tab" aria-controls="pills-password" aria-selected="false">Change Password</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <!--FORGOT PASSWORD BUTTON-->
+                                <button class="nav-link uncheck" id="pills-forgot-tab" data-bs-toggle="pill" data-bs-target="#pills-forgot" type="button" role="tab" aria-controls="pills-forgot" aria-selected="false">Forgot Password</button>
                             </li>
                             <li class="nav-item" role="presentation">
                                 <!--LOGIN/LOGOUT BUTTON-->
@@ -89,6 +97,7 @@
                                                     <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Module</th>
                                                     <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
                                                     <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Affected Employe</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="bg-white divide-y divide-gray-200">
@@ -106,25 +115,32 @@
                                                         return date("h:i A", strtotime($time));
                                                     }
 
+                                                    function locationLink($lat, $lng) {
+                                                        if ($lat === null || $lng === null || $lat === '' || $lng === '') {
+                                                            return '<small class="text-muted">No location</small>';
+                                                        }
+
+                                                        // Cast to float so only numbers end up in the URL
+                                                        $lat = (float) $lat;
+                                                        $lng = (float) $lng;
+
+                                                        return '<a href="https://www.google.com/maps?q=' . $lat . ',' . $lng . '" target="_blank" rel="noopener"><small>View location</small></a>';
+                                                    }
 
                                                     $query = mysqli_query($conn, $employees->viewAuditTrailEmployee());
                                                     while ($auditTrailDetails = mysqli_fetch_array($query)) {
 
                                                         $employeeATID = $auditTrailDetails['auditTrailID'];
                                                         $employeeDate = $auditTrailDetails['date'];
-                                                        $employeeName = $auditTrailDetails['firstName'] . " " . $auditTrailDetails['lastName'];
+                                                        $employeeName = $auditTrailDetails['employeesFirstName'] . " " . $auditTrailDetails['employeesLastName'];
                                                         $employeeModule = $auditTrailDetails['module'];
                                                         $employeeAction = $auditTrailDetails['action'];
-                                                        // $affected_user = $auditTrailDetails['affectedFirstName'] . " " . $auditTrailDetails['affectedLastName'];
-                                                        if ($auditTrailDetails['affected_empID'] === null) {
-                                                            $affected_user = "-";
-                                                        } else {
-                                                            $affectedUserQuery = mysqli_query($conn, $employees->viewAffectedUser($auditTrailDetails['affected_empID']));
-                                                            $affectedUserDetails = mysqli_fetch_array($affectedUserQuery);
-                                                            $affected_user = $affectedUserDetails['affectedFirstName'] . " " . $affectedUserDetails['affectedLastName'];
-                                                        }
+                                                        $affected_user = $auditTrailDetails['affectedFirstName'] . " " . $auditTrailDetails['affectedLastName'];
                                                         $dateEmployee = formatDate($employeeDate);
                                                         $timeEmployee = formatTime($employeeDate);
+                                                        // $latitude = $auditTrailDetails['latitude'];
+                                                        // $longitude = $auditTrailDetails['longitude'];
+                                                        // $accuracy = $auditTrailDetails['accuracy'];
 
                                                         echo "<tr data-id='" . $employeeATID . "' class='employeeView cursor-pointer'>";
                                                         echo "<td class ='whitespace-nowrap'>" . $employeeATID . "</td>";
@@ -134,6 +150,8 @@
                                                         echo "<td class ='whitespace-nowrap'>" . $employeeModule . "</td>";
                                                         echo "<td class ='whitespace-nowrap'>" . $employeeAction . "</td>";
                                                         echo "<td class ='whitespace-nowrap'>" . $affected_user . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>Sample</td>";
+                                                        // echo "<td class ='whitespace-nowrap'>" . locationLink($latitude, $longitude) . "</td>";
                                                         echo "</tr>";
                                                     }
                                                 ?>
@@ -141,6 +159,59 @@
                                         </table>
                                     </div>
                                 </div>
+                            </div>
+
+                            <!-- ------------------------------------------------------------------------------------------------- -->
+                            <!-- --------------------------------------- BATCH UPLOAD TAB ---------------------------------------- -->
+                            <!-- ------------------------------------------------------------------------------------------------- -->
+                            <div class="tab-pane fade" id="pills-batch" role="tabpanel" aria-labelledby="pills-batch-tab">
+                                <div class="card border-0">
+                                    <div class="tab-content" id="pills-tabContent">
+                                        <table id="batchTable" class="table table-striped table-bordered table-auto min-w-full divide-y divide-gray-200 text-center pt-3">
+                                            <thead class="bg-gray-50">
+                                                <tr>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Module</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="bg-white divide-y divide-gray-200">
+                                                <?php
+                                                    $query = mysqli_query($conn, $employees->viewAuditTrailBatchUpload());
+                                                    while ($auditTrailDetails = mysqli_fetch_array($query)) {
+
+                                                        $employeeATID = $auditTrailDetails['auditTrailID'];
+                                                        $employeeDate = $auditTrailDetails['date'];
+                                                        $employeeName = $auditTrailDetails['firstName'] . " " . $auditTrailDetails['lastName'];
+                                                        $employeeModule = $auditTrailDetails['module'];
+                                                        $employeeAction = $auditTrailDetails['action'];
+                                                        $dateEmployee = formatDate($employeeDate);
+                                                        $timeEmployee = formatTime($employeeDate);
+                                                        // $latitude = $auditTrailDetails['latitude'];
+                                                        // $longitude = $auditTrailDetails['longitude'];
+                                                        // $accuracy = $auditTrailDetails['accuracy'];
+                                                        $location = "Sample";
+
+                                                        echo "<tr>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $employeeATID . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $dateEmployee . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $timeEmployee . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $employeeName . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $employeeModule . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $employeeAction . "</td>";
+                                                        // echo "<td class ='whitespace-nowrap'>" . locationLink($latitude, $longitude) . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $location . "</td>";
+                                                        echo "</tr>";
+                                                    }
+                                                ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div> 
                             </div>
 
                             <!-- ------------------------------------------------------------------------------------------------- -->
@@ -483,6 +554,7 @@
                                                     <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Module</th>
                                                     <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
                                                     <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Affected Employe</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="bg-white divide-y divide-gray-200">
@@ -505,6 +577,7 @@
                                                         }
                                                         $dateUsers = formatDate($usersDate);
                                                         $timeUsers = formatTime($usersDate);
+                                                        $location = "Sample";
 
                                                         echo "<tr>";
                                                         echo "<td class ='whitespace-nowrap'>" . $usersATID . "</td>";
@@ -514,6 +587,7 @@
                                                         echo "<td class ='whitespace-nowrap'>" . $usersModule . "</td>";
                                                         echo "<td class ='whitespace-nowrap'>" . $usersAction . "</td>";
                                                         echo "<td class ='whitespace-nowrap'>" . $affected_user . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $location . "</td>";
                                                         echo "</tr>";
                                                     }
                                                 ?>
@@ -573,12 +647,12 @@
                             </div>
 
                             <!-- ------------------------------------------------------------------------------------------------- -->
-                            <!-- --------------------------------------- PASSWORD RESET TAB -------------------------------------- -->
+                            <!-- --------------------------------------- FORGOT PASSWORD TAB ------------------------------------- -->
                             <!-- ------------------------------------------------------------------------------------------------- -->
-                            <div class="tab-pane fade" id="pills-password" role="tabpanel" aria-labelledby="pills-password-tab">
+                            <div class="tab-pane fade" id="pills-password" role="tabpanel" aria-labelledby="pills-pasword-tab">
                                 <div class="card border-0">
                                     <div class="tab-content" id="pills-tabContent">
-                                        <table id="passwordResetTable" class="table table-striped table-bordered table-auto min-w-full divide-y divide-gray-200 text-center pt-3">
+                                        <table id="changePasswordTable" class="table table-striped table-bordered table-auto min-w-full divide-y divide-gray-200 text-center pt-3">
                                             <thead class="bg-gray-50">
                                                 <tr>
                                                     <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
@@ -591,7 +665,53 @@
                                             </thead>
                                             <tbody class="bg-white divide-y divide-gray-200">
                                                 <?php
-                                                    $query = mysqli_query($conn, $employees->viewAuditTrailPasswordReset());
+                                                    $query = mysqli_query($conn, $employees->viewAuditTrailChangePassword());
+                                                    while ($auditTrailDetails = mysqli_fetch_array($query)) {
+
+                                                        $passwordATID = $auditTrailDetails['auditTrailID'];
+                                                        $passwordDate = $auditTrailDetails['date'];
+                                                        $passwordEmployee = $auditTrailDetails['firstName'] . " " . $auditTrailDetails['lastName'];
+                                                        $passwordModule = $auditTrailDetails['module'];
+                                                        $passwordAction = $auditTrailDetails['action'];
+                                                        $datePassword = formatDate($passwordDate);
+                                                        $timePassword = formatTime($passwordDate);
+
+                                                        echo "<tr>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $passwordATID . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $datePassword . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $timePassword . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $passwordEmployee . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $passwordModule . "</td>";
+                                                        echo "<td class ='whitespace-nowrap'>" . $passwordAction . "</td>";
+                                                        echo "</tr>";
+                                                    }
+                                                ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div> 
+                            </div>
+
+                            <!-- ------------------------------------------------------------------------------------------------- -->
+                            <!-- --------------------------------------- FORGOT PASSWORD TAB ------------------------------------- -->
+                            <!-- ------------------------------------------------------------------------------------------------- -->
+                            <div class="tab-pane fade" id="pills-forgot" role="tabpanel" aria-labelledby="pills-forgot-tab">
+                                <div class="card border-0">
+                                    <div class="tab-content" id="pills-tabContent">
+                                        <table id="forgotPasswordTable" class="table table-striped table-bordered table-auto min-w-full divide-y divide-gray-200 text-center pt-3">
+                                            <thead class="bg-gray-50">
+                                                <tr>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Module</th>
+                                                    <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="bg-white divide-y divide-gray-200">
+                                                <?php
+                                                    $query = mysqli_query($conn, $employees->viewAuditTrailForgotPassword());
                                                     while ($auditTrailDetails = mysqli_fetch_array($query)) {
 
                                                         $passwordATID = $auditTrailDetails['auditTrailID'];
