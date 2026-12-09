@@ -3,6 +3,19 @@
     $conn = $database->dbConnect();
     session_start();
 
+    // LOCATION
+    $latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
     $updateID = $_POST['updateID'];
     $updateLastName = $_POST['updateLastName'];
     $updateFirstName = $_POST['updateFirstName'];
@@ -156,8 +169,10 @@
         $wo_sun = 0;
     }
 
+    $teamName = "";
     if (isset($_POST['updateTeamID']) && $_POST['updateTeamID'] !== '') {
         $updateTeamID = $_POST['updateTeamID'];
+        $teamName = $updateTeamID;
         $teamQuery = mysqli_query($conn, $employees->viewOperationsTeam());
         while ($teamDetails = mysqli_fetch_array($teamQuery)) {
             if ($teamDetails['teamName'] == $updateTeamID)
@@ -236,6 +251,14 @@
 
     $changes = [];
 
+    function formatDate($date) {
+        // Create a DateTime object from the string
+        $dateTime = new DateTime($date);
+    
+        // Format the date
+        return $dateTime->format('F j, Y');
+    }
+
     // 'label' => [oldDataKey, newValue]  (adjust keys to your getEmployeeInfo() column names)
     $fieldMap = [
         'Last Name'         => ['lastName',        $updateLastName],
@@ -244,7 +267,7 @@
         'Gender'            => ['gender',          $updateGender],
         'Civil Status'      => ['civilStatus',     $updateCivilStatus],
         'Address'           => ['address',         $updateAddress],
-        'Date of Birth'     => ['dateOfBirth',     $updateDateOfBirth],
+        'Date of Birth'     => ['birthDate',       formatDate($updateDateOfBirth)],
         'Place of Birth'    => ['placeOfBirth',    $updatePlaceOfBirth],
         'SSS'               => ['sss',             $updateSSS],
         'Pag-IBIG'          => ['pagIbig',         $updatePagIbig],
@@ -256,14 +279,14 @@
         'Department'        => ['departmentID',    $updateDepartmentID],
         'Designation'       => ['designationID',   $updateDesignationID],
         'Shift'             => ['shiftID',         $updateShiftID],
-        'Team'              => ['operationsTeamID',$updateTeamID],
+        'Team'              => ['teamName',        $teamName],
         'Basic Pay'         => ['basicPay',        $updateBasicPay],
         'Daily Rate'        => ['dailyRate',       $updateDailyRate],
         'Hourly Rate'       => ['hourlyRate',      $updateHourlyRate],
         'Vacation Leaves'   => ['vacationLeaves',  $updateVacationLeaves],
         'Sick Leaves'       => ['sickLeaves',      $updateSickLeaves],
         'Employment Status' => ['employmentStatus',$updateEmploymentStatus],
-        'Date Hired'        => ['dateHired',       $updateDateHired],
+        'Date Hired'        => ['hiredDate',       formatDate($updateDateHired)],
     ];
 
     foreach ($fieldMap as $label => [$oldKey, $newVal]) {
@@ -300,7 +323,8 @@
                 $at_empID = $_SESSION['id'];
                 $at_module = "Admin - Employee List";
                 $at_action = "Updated Employee Information";
-                mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
                 if (!empty($changes)) {
                     $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
                 }
@@ -316,7 +340,8 @@
                 $at_empID = $_SESSION['id'];
                 $at_module = "Admin - Employee List";
                 $at_action = "Updated Employee Information";
-                mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
                 if (!empty($changes)) {
                     $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
                 }
@@ -407,7 +432,8 @@
                     $at_empID = $_SESSION['id'];
                     $at_module = "Admin - Employee List";
                     $at_action = "Updated Employee Information";
-                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
                     if (!empty($changes)) {
                         $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
                     }
@@ -422,7 +448,8 @@
                     $at_empID = $_SESSION['id'];
                     $at_module = "Admin - Employee List";
                     $at_action = "Updated Employee Information";
-                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
                     if (!empty($changes)) {
                         $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
                     }
@@ -528,7 +555,8 @@
                     $at_empID = $_SESSION['id'];
                     $at_module = "Admin - Employee List";
                     $at_action = "Updated Employee Information";
-                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
                     if (!empty($changes)) {
                         $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
                     }
@@ -544,7 +572,8 @@
                     $at_empID = $_SESSION['id'];
                     $at_module = "Admin - Employee List";
                     $at_action = "Updated Employee Information";
-                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
                     if (!empty($changes)) {
                         $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
                     }
@@ -626,7 +655,8 @@
                         $at_empID = $_SESSION['id'];
                         $at_module = "Admin - Employee List";
                         $at_action = "Updated Employee Information";
-                        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
                         if (!empty($changes)) {
                             $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
                         }
@@ -642,7 +672,8 @@
                         $at_empID = $_SESSION['id'];
                         $at_module = "Admin - Employee List";
                         $at_action = "Updated Employee Information";
-                        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
                         if (!empty($changes)) {
                             $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
                         }

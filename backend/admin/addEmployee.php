@@ -32,12 +32,7 @@
     if (isset($_POST['hourlyRate'])) {
         $hourlyRate = $_POST['hourlyRate'] == '' ? 0.0 : $_POST['hourlyRate'];
     }
-    // if (isset($_POST['teamID'])) {
-    //     $teamID = $_POST['teamID'];
-    // }
-    // else {
-    //     $teamID = NULL;
-    // }
+    
     $teamID = $_POST['teamID'];
     $teamID = ($teamID === null || $teamID === '') ? NULL : (int)$teamID;
     $vacationLeaves = $_POST['vacationLeaves'];
@@ -205,6 +200,19 @@
         $wo_sun = 0;
     }
 
+    // LOCATION
+    $latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
     // PENDING TO GET ID
     $designationQuery = mysqli_query($conn, $employees->viewDesignation());
     while ($designationDetails = mysqli_fetch_array($designationQuery)) {
@@ -260,7 +268,7 @@
         $at_empID = $_SESSION['id'];
         $at_module = "Admin - Employee List";
         $at_action = "Added New Employee";
-        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $lastID));
+        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $lastID, $latitude, $longitude, $accuracy));
 
 
         if (isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {

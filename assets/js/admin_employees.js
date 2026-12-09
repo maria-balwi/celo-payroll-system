@@ -14,6 +14,21 @@ function formatDate(dateStr) {
     });
 }
 
+function getLocation() {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error('Geolocation not supported'));
+        navigator.geolocation.getCurrentPosition(
+            pos => resolve({
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+                acc: pos.coords.accuracy
+            }),
+            err => reject(err),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+    });
+}
+
 $(document).ready(function () {
     function showAddEmployeeSpinner() {
         $("#addEmployeeSpinner").removeClass("d-none");
@@ -589,9 +604,28 @@ $(document).ready(function () {
             cancelButtonColor: "#6c757d",
             confirmButtonColor: "#28a745",
             confirmButtonText: "Yes",
-        }).then((result) => {
+        }).then(async (result) => {
             if (result.isConfirmed) {
                 showAddEmployeeSpinner();
+
+                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                let loc;
+                try {
+                    loc = await getLocation();
+                } catch (err) {
+                    hideUpdateEmployeeSpinner();
+                    Swal.fire({
+                        icon: "warning",
+                        ttile: "Location required",
+                        text: "Please allow location access to update employee information.",
+                    });
+                    return
+                }
+
+                addEmployee.append("latitude", loc.lat);
+                addEmployee.append("longitude", loc.lng);
+                addEmployee.append("accuracy", loc.acc);
+
                 $.ajax({
                     type: "POST",
                     url: "../backend/admin/addEmployee.php",
@@ -1438,9 +1472,28 @@ $(document).ready(function () {
                 cancelButtonColor: "#6c757d",
                 confirmButtonColor: "#28a745",
                 confirmButtonText: "Yes",
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
-                    showUpdateEmployeeSpinner;
+                    showUpdateEmployeeSpinner();
+
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return;
+                    }
+
+                    updateEmployee.append("latitude", loc.lat);
+                    updateEmployee.append("longitude", loc.lng);
+                    updateEmployee.append("accuracy", loc.acc);
+
                     $.ajax({
                         url: "../backend/admin/updateEmployee.php",
                         type: "POST",
@@ -1470,6 +1523,13 @@ $(document).ready(function () {
                                     text: message,
                                 });
                             }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error",
+                                text: "Failed to update employee information. Please try again.",
+                            });
                         },
                         complete: function () {
                             hideUpdateEmployeeSpinner();
@@ -1522,8 +1582,27 @@ $(document).ready(function () {
                 cancelButtonColor: "#6c757d",
                 confirmButtonColor: "#28a745",
                 confirmButtonText: "Yes",
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
+
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            ttile: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return
+                    }
+
+                    resignEmployee.append("latitude", loc.lat);
+                    resignEmployee.append("longitude", loc.lng);
+                    resignEmployee.append("accuracy", loc.acc);
+
                     $.ajax({
                         type: "POST",
                         url: "../backend/admin/employeeAction.php",
@@ -2856,11 +2935,31 @@ $(document).ready(function () {
                 cancelButtonColor: '#6c757d',
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
-            }).then((result) => {
+            }).then(async (result) => {
                 bulkEmployeeForm.append("userPassword", userPassword);
                 bulkEmployeeForm.append("userRetypePassword", userRetypePassword);
                 bulkEmployeeForm.append("csvFile", csvFile);
+                
                 if (result.isConfirmed) {
+
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            ttile: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return
+                    }
+
+                    bulkEmployeeForm.append("latitude", loc.lat);
+                    bulkEmployeeForm.append("longitude", loc.lng);
+                    bulkEmployeeForm.append("accuracy", loc.acc);
+
                     $.ajax({
                         url: "../backend/admin/processExcelUpload.php",
                         method: "POST",
@@ -2881,12 +2980,6 @@ $(document).ready(function () {
                                     window.location.reload();
                                 })
                             } else {
-                                // Swal.fire({
-                                //     icon: "error",
-                                //     title: "Error",
-                                //     text: message,
-                                // });
-
                                 let errorHtml = `<p>${data.em}</p>`;
                                 if (data.errorSummary && data.errorSummary.length > 0) {
                                     errorHtml += `<div style="text-align:left; max-height:250px; overflow-y:auto;">`;

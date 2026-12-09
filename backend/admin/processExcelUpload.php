@@ -365,21 +365,25 @@ function csvOpenAndValidate($file, $expectedHeaders, &$safeFileName)
 |--------------------------------------------------------------------------
 */
 
+// LOCATION
+$latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
 try {
 
     // Require an authenticated session
     if ($uploadedBy <= 0) {
         throw new Exception('Your session has expired. Please log in again.');
     }
-
-    /*
-     * IMPORTANT:
-     * Add your application's actual role/permission check here.
-     * A logged-in session alone does not prove the user is authorized
-     * to create employee accounts.
-     *
-     * Also verify a CSRF token here if your AJAX form uses one.
-     */
 
     // Validate password fields
     $userPassword = $_POST['userPassword'] ?? '';
@@ -810,11 +814,12 @@ try {
 
             $stmt->execute();
             $stmt->close();
+
             // AUDIT TRAIL
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Employee List";
             $at_action = "Added New Employee through Batch Upload";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $lastID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $lastID, $latitude, $longitude, $accuracy));
 
             /*
             |--------------------------------------------------------------------------
@@ -872,7 +877,7 @@ try {
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - User List";
             $at_action = "Added User through Batch Upload";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $userInsertID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $lastID, $latitude, $longitude, $accuracy));
 
             /*
             |--------------------------------------------------------------------------
@@ -973,7 +978,10 @@ try {
             $employees->auditTrailPayroll(
                 $at_empID,
                 $at_module,
-                $at_action
+                $at_action, 
+                $latitude, 
+                $longitude, 
+                $accuracy
             )
         );
 

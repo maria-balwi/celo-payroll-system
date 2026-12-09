@@ -2509,20 +2509,13 @@
             return $passwordReset;
         }
         
-        // public function auditTrail($empID, $module, $action, $affected_empID, $latitude, $longitude, $accuracy) {
-        //     $auditTrail = "
-        //         INSERT INTO ".$this->auditTrail." (date, empID, module, action, affected_empID, latitude, longitude, accuracy)
-        //         VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$affected_empID', '$latitude', '$longitude', '$accuracy')";
-        //     return $auditTrail;
-        // }
-
-        public function auditTrail($empID, $module, $action, $affected_empID) {
+        public function auditTrail($empID, $module, $action, $affected_empID, $latitude, $longitude, $accuracy) {
             $auditTrail = "
-                INSERT INTO ".$this->auditTrail." (date, empID, module, action, affected_empID)
-                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$affected_empID')";
+                INSERT INTO ".$this->auditTrail." (date, empID, module, action, affected_empID, latitude, longitude, accuracy)
+                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$affected_empID', '$latitude', '$longitude', '$accuracy')";
             return $auditTrail;
         }
-
+        
         public function auditTrailChangePassword($empID, $module, $action) {
             $auditTrail = "
                 INSERT INTO ".$this->auditTrail." (date, empID, module, action)
@@ -2537,10 +2530,10 @@
             return $auditTrail;
         }
 
-        public function auditTrailPayroll($empID, $module, $action) {
+        public function auditTrailPayroll($empID, $module, $action, $latitude, $longitude, $accuracy) {
             $auditTrail = "
-                INSERT INTO ".$this->auditTrail." (date, empID, module, action)
-                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action')";
+                INSERT INTO ".$this->auditTrail." (date, empID, module, action, latitude, longitude, accuracy)
+                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$latitude', '$longitude', '$accuracy')";
             return $auditTrail;
         }
 
