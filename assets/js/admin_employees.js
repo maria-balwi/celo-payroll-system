@@ -601,7 +601,7 @@ $(document).ready(function () {
                     success: function (res) {
                         const data = JSON.parse(res);
                         var message = data.em;
-                        console.log(message);
+
                         if (data.error == 0) {
                             var id = data.id;
                             loadEmployeeData(id);
@@ -1392,7 +1392,6 @@ $(document).ready(function () {
         var updateTeamID = $("#updateTeamID").val();
         var updateBasicPay = $("#updateBasicPay").val();
         var updateDailyRate = $("#updateDailyRate").val();
-        console.log(updateTeamID);
         var updateHourlyRate = $("#updateHourlyRate").val();
         var updateVacationLeaves = $("#updateVacationLeaves").val();
         var updateSickLeaves = $("#updateSickLeaves").val();
@@ -1582,7 +1581,6 @@ $(document).ready(function () {
                     success: function (res) {
                         const data = JSON.parse(res);
                         var message = data.em;
-                        console.log(message);
                         if (data.error == 0) {
                             var id = data.id;
                             loadEmployeeData(id);
@@ -2230,45 +2228,44 @@ $(document).ready(function () {
     $(document).on("click", ".deleteReferral", function () {
         var empReferralID = $(this).data("id");
         var viewID = $("#viewID").val();
-        console.log({ viewID });
         Swal.fire({
-        icon: "question",
-        title: "Delete Referral",
-        text: "Are you sure you want to delete this referee?",
-        showCancelButton: true,
-        cancelButtonColor: "#6c757d",
-        confirmButtonColor: "#28a745",
-        confirmButtonText: "Yes",
+            icon: "question",
+            title: "Delete Referral",
+            text: "Are you sure you want to delete this referee?",
+            showCancelButton: true,
+            cancelButtonColor: "#6c757d",
+            confirmButtonColor: "#28a745",
+            confirmButtonText: "Yes",
         }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-            url: "../backend/admin/deleteEmpAdjustment.php",
-            type: "POST",
-            data: { empReferralID: empReferralID },
-            success: function (response) {
-                const res = JSON.parse(response);
-                var message = res.em;
-                if (res.error == 0) {
-                loadEmployeeData(viewID);
-                Swal.fire({
-                    icon: "success",
-                    title: "Success",
-                    text: message,
-                    timer: 2000,
-                    showConfirmButton: false,
-                }).then(() => {
-                    $("#viewEmployeeModal").modal("show");
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: "../backend/admin/deleteEmpAdjustment.php",
+                    type: "POST",
+                    data: { empReferralID: empReferralID },
+                    success: function (response) {
+                        const res = JSON.parse(response);
+                        var message = res.em;
+                        if (res.error == 0) {
+                            loadEmployeeData(viewID);
+                            Swal.fire({
+                                icon: "success",
+                                title: "Success",
+                                text: message,
+                                timer: 2000,
+                                showConfirmButton: false,
+                            }).then(() => {
+                                $("#viewEmployeeModal").modal("show");
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error",
+                                text: message,
+                            });
+                        }
+                    },
                 });
-                } else {
-                Swal.fire({
-                    icon: "error",
-                    title: "Error",
-                    text: message,
-                });
-                }
-            },
-            });
-        }
+            }
         });
     });
 
@@ -2753,8 +2750,6 @@ $(document).ready(function () {
                 $("#referrer_empID").val(referrer_empID);
 
                 referee_empID = res.data.id;
-                console.log(referrer_empID);
-                console.log(referee_empID);
             } else {
                 $("#referral_employeeName").val("");
                 $("#referral_dateHired").val("");
@@ -2903,7 +2898,6 @@ $(document).ready(function () {
                                     errorHtml += `</ul></div>`;
                                 }
 
-                                console.log(data.status);
                                 if (data.status === "Failed") {
                                     Swal.fire({
                                         icon: "error",
