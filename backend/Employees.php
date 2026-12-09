@@ -1449,16 +1449,18 @@
 
         public function getEmployeeInfo($id) {
             $employeeInfo = "
-                SELECT id, lastName, firstName, middleName, gender, civilStatus, address, dateOfBirth,
+                SELECT id, lastName, firstName, middleName, gender, civilStatus, address,
                 placeOfBirth, sss, pagIbig, philhealth, tin, emailAddress, employeeID, 
                 mobileNumber, departmentName, position, basicPay, dailyRate, hourlyRate,
                 availableVL, availableSL, req_sss, req_pagIbig, req_philhealth, req_tin, req_nbi,
                 req_medicalExam, req_2x2pic, req_vaccineCard, req_psa, req_validID, req_helloMoney,
-                employmentStatus, dateHired, dateRegularized, leavePoints, clearanceForm, resignationStatus,
-                wo_mon, wo_tue, wo_wed, wo_thu, 
-                wo_fri, wo_sat, wo_sun, renderedDays, teamName, operationsTeamID,
+                employmentStatus, dateRegularized, leavePoints, clearanceForm, resignationStatus,
+                wo_mon, wo_tue, wo_wed, wo_thu, wo_fri, wo_sat, wo_sun, 
+                renderedDays, teamName, operationsTeamID, teamName, dateOfBirth, dateHired,
                 DATE_FORMAT(shifts.startTime, '%h:%i %p') AS startTime, 
-                DATE_FORMAT(shifts.endTime, '%h:%i %p') AS endTime
+                DATE_FORMAT(shifts.endTime, '%h:%i %p') AS endTime,
+                DATE_FORMAT(dateOfBirth, '%b %e, %Y') AS birthDate, 
+                DATE_FORMAT(dateHired, '%b %e, %Y') AS hiredDate
                 FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->shifts." AS shifts
                 ON shifts.shiftID = employees.shiftID
@@ -2315,7 +2317,8 @@
         // NEW CODE
         public function viewAuditTrail() {
             $auditTrail = "
-                SELECT auditTrailID, date, employees.firstName, employees.lastName, module, action, affected_empID 
+                SELECT auditTrailID, date, employees.firstName, employees.lastName, 
+                module, action, affected_empID 
                 FROM ".$this->auditTrail ." AS auditTrail
                 INNER JOIN ".$this->employees." AS employees
                 ON auditTrail.empID = employees.id
@@ -2325,11 +2328,31 @@
 
         public function viewAuditTrailEmployee() {
             $auditTrail = "
-                SELECT auditTrailID, date, employees.firstName, employees.lastName, module, action, affected_empID 
+                SELECT auditTrailID, date, 
+                employees.firstName AS employeesFirstName, 
+                employees.lastName AS employeesLastName, 
+                affected.firstName AS affectedFirstName, 
+                affected.lastName AS affectedLastName,
+                module, action, affected_empID
                 FROM ".$this->auditTrail ." AS auditTrail
+                LEFT JOIN ".$this->employees." AS employees
+                ON auditTrail.empID = employees.id
+                LEFT JOIN ".$this->employees." AS affected
+                ON auditTrail.affected_empID = affected.id
+                WHERE module LIKE '%Employee%'
+                AND action NOT LIKE '%Inserted%'
+                ORDER BY auditTrail.auditTrailID DESC";
+            return $auditTrail;
+        }
+
+        public function viewAuditTrailBatchUpload() {
+            $auditTrail = "
+                SELECT auditTrailID, date, employees.firstName, 
+                employees.lastName, module, action
+                FROM ".$this->auditTrail." AS auditTrail
                 INNER JOIN ".$this->employees." AS employees
                 ON auditTrail.empID = employees.id
-                WHERE module LIKE '%Employee%'
+                WHERE action LIKE '%Batch Employee Upload%'
                 ORDER BY auditTrail.auditTrailID DESC";
             return $auditTrail;
         }
@@ -2419,7 +2442,7 @@
                 SELECT auditTrailID, date, employees.firstName, 
                 employees.lastName, module, action, affected_empID 
                 FROM ".$this->auditTrail." AS auditTrail
-                INNER JOIN ".$this->employees." AS employees
+                LEFT JOIN ".$this->employees." AS employees
                 ON auditTrail.empID = employees.id
                 WHERE module LIKE '%User%' AND action NOT LIKE '%Payslip%'
                 ORDER BY auditTrail.auditTrailID DESC";
@@ -2450,7 +2473,7 @@
             return $notification;
         }
 
-        public function viewAuditTrailPasswordReset() {
+        public function viewAuditTrailForgotPassword() {
             $passwordReset = "
                 SELECT auditTrailID, date, employees.firstName, 
                 employees.lastName, module, action 
@@ -2458,6 +2481,18 @@
                 INNER JOIN ".$this->employees." AS employees
                 ON auditTrail.empID = employees.id
                 WHERE action LIKE '%OTP%'
+                ORDER BY auditTrail.auditTrailID DESC";
+            return $passwordReset;
+        }
+
+        public function viewAuditTrailChangePassword() {
+            $passwordReset = "
+                SELECT auditTrailID, date, employees.firstName, 
+                employees.lastName, module, action 
+                FROM ".$this->auditTrail." AS auditTrail
+                INNER JOIN ".$this->employees." AS employees
+                ON auditTrail.empID = employees.id
+                WHERE action LIKE '%Changed Password%'
                 ORDER BY auditTrail.auditTrailID DESC";
             return $passwordReset;
         }
@@ -2474,10 +2509,24 @@
             return $passwordReset;
         }
         
+        // public function auditTrail($empID, $module, $action, $affected_empID, $latitude, $longitude, $accuracy) {
+        //     $auditTrail = "
+        //         INSERT INTO ".$this->auditTrail." (date, empID, module, action, affected_empID, latitude, longitude, accuracy)
+        //         VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$affected_empID', '$latitude', '$longitude', '$accuracy')";
+        //     return $auditTrail;
+        // }
+
         public function auditTrail($empID, $module, $action, $affected_empID) {
             $auditTrail = "
                 INSERT INTO ".$this->auditTrail." (date, empID, module, action, affected_empID)
                 VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$affected_empID')";
+            return $auditTrail;
+        }
+
+        public function auditTrailChangePassword($empID, $module, $action) {
+            $auditTrail = "
+                INSERT INTO ".$this->auditTrail." (date, empID, module, action)
+                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action')";
             return $auditTrail;
         }
 
