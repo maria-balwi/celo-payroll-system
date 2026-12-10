@@ -1408,8 +1408,8 @@
                                                 </thead>
                                                 <tbody>
                                                     <?php
-                                                        $inactiveHR = mysqli_query($conn, $employees->viewInactiveHR());
-                                                        while ($inactiveHRdetails = mysqli_fetch_array($inactiveHR)) {
+                                                        $inactiveHRQuery = mysqli_query($conn, $employees->viewInactiveHR());
+                                                        while ($inactiveHRdetails = mysqli_fetch_array($inactiveHRQuery)) {
                                                             
                                                             $userID = $inactiveHRdetails['userID'];
                                                             $employeeID = $inactiveHRdetails['employeeID'];

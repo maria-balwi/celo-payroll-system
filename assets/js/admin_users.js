@@ -85,8 +85,27 @@ $(document).ready(function() {
                 cancelButtonColor: '#6c757d',
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
+
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return;
+                    }
+
+                    addUserForm.append("latitude", loc.lat);
+                    addUserForm.append("longitude", loc.lng);
+                    addUserForm.append("accuracy", loc.acc);
+
                     addUserForm.append('employeeID', employeeID);
                     addUserForm.append('password', password);
                     addUserForm.append('retypePassword', retypePassword);
@@ -237,14 +256,30 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
                             if (result.isConfirmed) {
+                                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                                let loc;
+                                try {
+                                    loc = await getLocation();
+                                } catch (err) {
+                                    hideUpdateEmployeeSpinner();
+                                    Swal.fire({
+                                        icon: "warning",
+                                        title: "Location required",
+                                        text: "Please allow location access to update employee information.",
+                                    });
+                                    return;
+                                }
 
                                 $.ajax({
                                     url: "../backend/admin/deactivateUser.php",
                                     type: 'POST',
                                     data: {
-                                        id_user: id_user
+                                        id_user: id_user, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -314,7 +349,26 @@ $(document).ready(function() {
                 cancelButtonColor: "#6c757d",
                 confirmButtonColor: "#28a745",
                 confirmButtonText: "Yes",
-            }).then((result) => {
+            }).then(async (result) => {
+
+                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                let loc;
+                try {
+                    loc = await getLocation();
+                } catch (err) {
+                    hideUpdateEmployeeSpinner();
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Location required",
+                        text: "Please allow location access to update employee information.",
+                    });
+                    return;
+                }
+
+                updateUser.append("latitude", loc.lat);
+                updateUser.append("longitude", loc.lng);
+                updateUser.append("accuracy", loc.acc);
+
                 updateUser.append('updateUserID', updateUserID);
                 updateUser.append('updateLevelID', updateLevelID);
                 updateUser.append('updateStatus', updateStatus);
@@ -383,8 +437,26 @@ $(document).ready(function() {
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
 
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return;
+                    }
+
+                    resetPassword.append("latitude", loc.lat);
+                    resetPassword.append("longitude", loc.lng);
+                    resetPassword.append("accuracy", loc.acc);
+
                     resetPassword.append("userID", userID);
                     resetPassword.append("newPass", newPass);
                     resetPassword.append("retypePass", retypePass);
@@ -529,8 +601,27 @@ $(document).ready(function() {
                     confirmButtonColor: '#28a745',
                     confirmButtonText: 'Yes',
     
-                }).then((result) => {
+                }).then(async (result) => {
                     if (result.isConfirmed) {
+
+                        // GET LOCATION (getLocation() returns { lat, lng, acc })
+                        let loc;
+                        try {
+                            loc = await getLocation();
+                        } catch (err) {
+                            hideUpdateEmployeeSpinner();
+                            Swal.fire({
+                                icon: "warning",
+                                title: "Location required",
+                                text: "Please allow location access to update employee information.",
+                            });
+                            return;
+                        }
+
+                        reactivateForm.append("latitude", loc.lat);
+                        reactivateForm.append("longitude", loc.lng);
+                        reactivateForm.append("accuracy", loc.acc);
+
                         reactivateForm.append("loggedInUserPassword", loggedInUserPassword);
                         reactivateForm.append("password", password);
                         reactivateForm.append("userID", id_user);
