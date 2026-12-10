@@ -14,21 +14,6 @@ function formatDate(dateStr) {
     });
 }
 
-function getLocation() {
-    return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error('Geolocation not supported'));
-        navigator.geolocation.getCurrentPosition(
-            pos => resolve({
-                lat: pos.coords.latitude,
-                lng: pos.coords.longitude,
-                acc: pos.coords.accuracy
-            }),
-            err => reject(err),
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-        );
-    });
-}
-
 $(document).ready(function () {
     function showAddEmployeeSpinner() {
         $("#addEmployeeSpinner").removeClass("d-none");
@@ -2939,7 +2924,7 @@ $(document).ready(function () {
                 bulkEmployeeForm.append("userPassword", userPassword);
                 bulkEmployeeForm.append("userRetypePassword", userRetypePassword);
                 bulkEmployeeForm.append("csvFile", csvFile);
-                
+
                 if (result.isConfirmed) {
 
                     // GET LOCATION (getLocation() returns { lat, lng, acc })
