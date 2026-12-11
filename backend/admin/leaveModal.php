@@ -22,7 +22,7 @@
         if(mysqli_num_rows($getLeaveResult) == 1)
         {
             $leave = mysqli_fetch_array($getLeaveResult);
-            $isCheck = $leave['designationID'] == 7 ? true : false;
+            $isCheck = $_GET['designationID'] == 9 || $_GET['designationID'] == 18 ? true : false;
             $res = [
                 'status' => 200,
                 'message' => 'Leave Fetch Successfully by id',

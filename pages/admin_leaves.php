@@ -29,7 +29,7 @@
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Leave Type</th>
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Days</th>
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Inclusive Dates</th>
-                                <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose / Reason</th>
+                                <!-- <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose / Reason</th> -->
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                             </tr>
                         </thead>
@@ -84,7 +84,7 @@
                                         echo "<td class ='whitespace-nowrap'>" . $leave_leaveType . "</td>";
                                         echo "<td class ='whitespace-nowrap'>" . $leave_days . "</td>";
                                         echo "<td class ='whitespace-nowrap'>" . $leave_effectivityDate . "</td>";
-                                        echo "<td class ='whitespace-nowrap'>" . $leave_reason . "</td>";
+                                        // echo "<td class ='whitespace-nowrap'>" . $leave_reason . "</td>";
                                         if ($leave_status == "Pending") {
                                             echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>". $leave_status . "</p></td>";
                                         }
@@ -138,7 +138,7 @@
                                         echo "<td class ='whitespace-nowrap'>" . $leave_leaveType . "</td>";
                                         echo "<td class ='whitespace-nowrap'>" . $leave_days . "</td>";
                                         echo "<td class ='whitespace-nowrap'>" . $leave_effectivityDate . "</td>";
-                                        echo "<td class ='whitespace-nowrap'>" . $leave_reason . "</td>";
+                                        // echo "<td class ='whitespace-nowrap'>" . $leave_reason . "</td>";
                                         if ($leave_status == "Pending") {
                                             echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>". $leave_status . "</p></td>";
                                         }
@@ -192,7 +192,7 @@
                                         echo "<td class ='whitespace-nowrap'>" . $leave_leaveType . "</td>";
                                         echo "<td class ='whitespace-nowrap'>" . $leave_days . "</td>";
                                         echo "<td class ='whitespace-nowrap'>" . $leave_effectivityDate . "</td>";
-                                        echo "<td class ='whitespace-nowrap'>" . $leave_reason . "</td>";
+                                        // echo "<td class ='whitespace-nowrap'>" . $leave_reason . "</td>";
                                         if ($leave_status == "Pending") {
                                             echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>". $leave_status . "</p></td>";
                                         }

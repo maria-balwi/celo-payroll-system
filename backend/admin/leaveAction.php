@@ -8,6 +8,19 @@
     $action = $_POST['action'];
     $isPaid = $_POST['isPaid'];
 
+    // LOCATION
+    $latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
     if ($action == "approve" && $isPaid == 1) {
         $remarks = "Approved by " . $_SESSION['employeeName'];
         $reviewedBy = $_SESSION['id'];
@@ -30,7 +43,7 @@
         $at_empID = $_SESSION['id'];
         $at_module = "Admin - Leave Application";
         $at_action = "Approved Request";
-        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID));
+        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID, $latitude, $longitude, $accuracy));
 
         // ERROR MESSAGE
         $em = "Leave Application Approved Successfully";
@@ -52,7 +65,7 @@
         $at_empID = $_SESSION['id'];
         $at_module = "Admin - Leave Application";
         $at_action = "Approved Request";
-        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID));
+        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID, $latitude, $longitude, $accuracy));
 
         // ERROR MESSAGE
         $em = "Leave Application Approved Successfully";
@@ -74,7 +87,7 @@
         $at_empID = $_SESSION['id'];
         $at_module = "Admin - Leave Application";
         $at_action = "Disapproved Request";
-        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID));
+        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID, $latitude, $longitude, $accuracy));
         
         // ERROR MESSAGE
         $em = "Leave Application Disapproved Successfully";
