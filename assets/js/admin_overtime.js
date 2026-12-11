@@ -126,7 +126,21 @@ $(document).ready(function() {
                             denyButtonText: 'Yes - Unpaid OT',
                             cancelButtonText: 'Cancel',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/admin/otAction.php",
@@ -134,7 +148,10 @@ $(document).ready(function() {
                                     data: {
                                         id_ot: id_ot,
                                         action: 'approve', 
-                                        isPaid: 1
+                                        isPaid: 1, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -157,7 +174,10 @@ $(document).ready(function() {
                                     data: {
                                         id_ot: id_ot,
                                         action: 'approve', 
-                                        isPaid: 0
+                                        isPaid: 0, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -202,14 +222,31 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/admin/otAction.php",
                                     type: 'POST',
                                     data: {
                                         id_ot: id_ot,
-                                        action: 'disapprove'
+                                        action: 'disapprove', 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -315,6 +352,7 @@ $(document).ready(function() {
 
         e.preventDefault();
 
+        var fileOvertime = new FormData();
         var user = $('#user').val();
         var otDate = $('#otDate').val();
         var otType = $('#otType').val();
@@ -337,13 +375,39 @@ $(document).ready(function() {
                 cancelButtonColor: '#6c757d',
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
-            }).then((result) => {
+            }).then(async (result) => {
+                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                let loc;
+                try {
+                    loc = await getLocation();
+                } catch (err) {
+                    hideUpdateEmployeeSpinner();
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Location required",
+                        text: "Please allow location access to update employee information.",
+                    });
+                    return;
+                }
+
+                fileOvertime.append("latitude", loc.lat);
+                fileOvertime.append("longitude", loc.lng);
+                fileOvertime.append("accuracy", loc.acc);
+
+                fileOvertime.append("user", user);
+                fileOvertime.append("otDate", otDate);
+                fileOvertime.append("otType", otType);
+                fileOvertime.append("fromTime", fromTime);
+                fileOvertime.append("toTime", toTime);
+                fileOvertime.append("purpose", purpose);
+
                 if (result.isConfirmed) {
                     $.ajax({
                         type: "POST",
                         url: "../backend/admin/fileOT.php",
-                        data: $(this).serialize(),
-                        cache: false,
+                        data: fileOvertime,
+                        contentType: false,
+                        processData: false,
                         success: function (res) {
                             const data = JSON.parse(res);
                             var message = data.em
