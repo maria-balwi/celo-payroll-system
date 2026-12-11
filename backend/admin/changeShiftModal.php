@@ -11,13 +11,13 @@
 
         if(mysqli_num_rows($getChangeShiftResult) == 1)
         {
-            $leave = mysqli_fetch_array($getChangeShiftResult);
-            $isCheck = ($leave['designationID'] == 7 || $leave['designationID'] == 8 || $leave['designationID'] == 15 || $leave['designationID'] == 18) ? true : false;
+            $changeShift = mysqli_fetch_array($getChangeShiftResult);
+            $isCheck = ($_SESSION['designationID'] == 9 || $_SESSION['designationID'] == 18) ? true : false;
             $res = [
                 'status' => 200,
                 'message' => 'Leave Fetch Successfully by id',
                 'isCheck' => $isCheck,
-                'data' => $leave
+                'data' => $changeShift
             ];
 
             echo json_encode($res);
