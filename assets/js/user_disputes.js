@@ -266,6 +266,16 @@ $(document).ready(function() {
                     $('#viewAttendanceTime_timeOut').val(res.data.attendanceTime_timeOut);
                     $('#viewAttendanceLogType_timeOut').val(res.data.logTypeID_timeOut == 3 ? 'Undertime' : 'Time Out');
                     $('#viewReason').val(res.data.reason);
+                    $('#viewRemarks').val(res.data.remarks);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
+
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
                     
                     $("#viewModal").modal("show");
                 }
