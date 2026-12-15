@@ -39,22 +39,40 @@ $(document).ready(function () {
         $("#updateEmployeeModal button").prop("disabled", false);
     }
 
-    if ($("#adminID").val() == 9 || $("#adminID").val() == 8 || $("#adminID").val() == 15 || $("#adminID").val() == 19) {
-        $("#btnAddEmployee").show();
-        $("#btnUpdateEmployee").show();
-        $("#btnResignEmployee").show();
-        $("#btnRehireEmployee").show();
-        $(".allAdjustmentsSection").show();
-    } else {
-        $("#btnAddEmployee").hide();
-        $("#btnUpdateEmployee").hide();
-        $("#btnResignEmployee").hide();
-        $("#btnRehireEmployee").hide();
-        $(".allAdjustmentsSection").hide();
-    }
+    // if ($("#adminID").val() == 9 || $("#adminID").val() == 8 || $("#adminID").val() == 15 || $("#adminID").val() == 19) {
+    //     $("#btnAddEmployee").show();
+    //     $("#btnUpdateEmployee").show();
+    //     $("#btnResignEmployee").show();
+    //     $("#btnRehireEmployee").show();
+    //     $(".allAdjustmentsSection").show();
+    // } else {
+    //     $("#btnAddEmployee").hide();
+    //     $("#btnUpdateEmployee").hide();
+    //     $("#btnResignEmployee").hide();
+    //     $("#btnRehireEmployee").hide();
+    //     $(".allAdjustmentsSection").hide();
+    // }
 
+
+    // HR ACCESS
     if ($("#levelID").val() == 4 || $("#levelID").val() == 5) {
         $(".employeeSalaryRow").hide();
+
+        $("#btnAddEmployee").show();
+        $(".allAdjustmentsSection").hide();
+
+        if ($("#levelID").val() == 4) {
+            $("#btnUpdateEmployee").hide();
+            $("#btnResignEmployee").hide();
+            $("#btnRehireEmployee").hide();
+            $("#btnNotifyMissingRequirements").hide();
+        }
+        else {
+            $("#btnUpdateEmployee").show();
+            $("#btnResignEmployee").show();
+            $("#btnRehireEmployee").show();
+            $("#btnNotifyMissingRequirements").show();
+        }
     }
     else {
         $(".employeeSalaryRow").show();

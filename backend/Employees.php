@@ -873,6 +873,84 @@
 
             return $newFileName;
         }
+
+            public function saveProfileImage($file, $uploadDir, $employeeID) {
+                $maxSize   = 5 * 1024 * 1024; // 5MB
+                $maxWidth  = 3000;
+                $maxHeight = 3000;
+
+                if (!isset($file['error']) || is_array($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
+                    $code = (isset($file['error']) && !is_array($file['error'])) ? $file['error'] : 'invalid';
+                    error_log("saveProfileImage upload error code: " . $code);
+                    throw new Exception("Image upload failed.");
+                }
+
+                if ($file['size'] <= 0 || $file['size'] > $maxSize) {
+                    throw new Exception("Image must be 5 MB or smaller.");
+                }
+
+                if (!is_uploaded_file($file['tmp_name'])) {
+                    throw new Exception("Invalid uploaded file.");
+                }
+
+                // INSPECT ACTUAL FILE CONTENTS, NOT THE CLIENT-SENT TYPE
+                $finfo = new finfo(FILEINFO_MIME_TYPE);
+                $mime  = $finfo->file($file['tmp_name']);
+
+                if (!in_array($mime, ['image/jpeg', 'image/png'], true)) {
+                    throw new Exception("Only JPEG and PNG images are allowed.");
+                }
+
+                // VERIFY IMAGE STRUCTURE
+                $imageInfo = getimagesize($file['tmp_name']);
+                if ($imageInfo === false) {
+                    throw new Exception("Uploaded file is not a valid image.");
+                }
+
+                $width  = $imageInfo[0];
+                $height = $imageInfo[1];
+                if ($width <= 0 || $height <= 0 || $width > $maxWidth || $height > $maxHeight) {
+                    throw new Exception("Image dimensions are too large.");
+                }
+
+                // DECODE USING THE VALIDATED TYPE
+                $image = ($mime === 'image/png')
+                    ? @imagecreatefrompng($file['tmp_name'])
+                    : @imagecreatefromjpeg($file['tmp_name']);
+
+                if ($image === false) {
+                    throw new Exception("Unable to process image.");
+                }
+
+                imagealphablending($image, false);
+                imagesavealpha($image, true);
+
+                // SAFE FILENAME: LETTERS AND NUMBERS ONLY
+                $safeID = preg_replace('/[^A-Za-z0-9]/', '', (string)$employeeID);
+                if ($safeID === '') {
+                    imagedestroy($image);
+                    throw new Exception("Invalid employee ID.");
+                }
+                $newFileName = $safeID . '.png';
+
+                if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+                    imagedestroy($image);
+                    throw new Exception("Unable to create upload directory.");
+                }
+
+                $destination = rtrim($uploadDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $newFileName;
+
+                // SAVE A NEWLY ENCODED PNG (strips embedded code and metadata)
+                $saved = imagepng($image, $destination, 6);
+                imagedestroy($image);
+
+                if (!$saved) {
+                    if (is_file($destination)) unlink($destination);
+                    throw new Exception("Failed to save the image.");
+                }
+
+                return $newFileName;
+            }
         
         public function getNotificationInfo($notificationID) {
             $notification = "
@@ -1289,51 +1367,162 @@
             return $checkEmployeeID;
         }
 
-        public function addNewEmployee_prob($lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, 
+        public function addNewEmployee_prob($conn, $lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, 
             $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID,
             $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired) {
             $teamIDValue = ($teamID === NULL || $teamID === '') ? "NULL" : "'" . (int)$teamID . "'";
-            $addEmployee = "
-                INSERT INTO ".$this->employees." (lastName, firstName, middleName, gender, civilStatus, address, dateOfBirth, placeOfBirth, 
-                sss, pagIbig, philhealth, tin, emailAddress, employeeID, mobileNumber, departmentID, designationID, shiftID, teamID, basicPay, dailyRate, hourlyRate, availableVL, availableSL, employmentStatus, dateHired, e_status)
-                VALUES ('".$lastName."', '".$firstName."', '".$middleName."', '".$gender."', '".$civilStatus."', '".$address."', '".$dateOfBirth."', '".$placeOfBirth."',
-                '".$sss."', '".$pagIbig."', '".$philhealth."', '".$tin."', '".$emailAddress."', '".$employeeID."', '".$mobileNumber."', 
-                '".$departmentID."', '".$designationID."', '".$shiftID."', ".$teamIDValue.", '".$basicPay."', '".$dailyRate."', '".$hourlyRate."', '".$vacationLeaves."', '".$sickLeaves."', '".$employmentStatus."', '".$dateHired."', 'Active')";
-            return $addEmployee;
+            $e_status = "Active";
+            // $addEmployee = "
+            //     INSERT INTO ".$this->employees." (lastName, firstName, middleName, gender, civilStatus, address, dateOfBirth, placeOfBirth, 
+            //     sss, pagIbig, philhealth, tin, emailAddress, employeeID, mobileNumber, departmentID, designationID, shiftID, teamID, basicPay, dailyRate, hourlyRate, availableVL, availableSL, employmentStatus, dateHired, e_status)
+            //     VALUES ('".$lastName."', '".$firstName."', '".$middleName."', '".$gender."', '".$civilStatus."', '".$address."', '".$dateOfBirth."', '".$placeOfBirth."',
+            //     '".$sss."', '".$pagIbig."', '".$philhealth."', '".$tin."', '".$emailAddress."', '".$employeeID."', '".$mobileNumber."', 
+            //     '".$departmentID."', '".$designationID."', '".$shiftID."', ".$teamIDValue.", '".$basicPay."', '".$dailyRate."', '".$hourlyRate."', '".$vacationLeaves."', '".$sickLeaves."', '".$employmentStatus."', '".$dateHired."', 'Active')";
+
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->employees."
+                (
+                    lastName, firstName, middleName, gender, 
+                    civilStatus, address, dateOfBirth, placeOfBirth, 
+                    sss, pagIbig, philhealth, tin, emailAddress, 
+                    employeeID, mobileNumber, departmentID, designationID, 
+                    shiftID, teamID, basicPay, dailyRate, hourlyRate, 
+                    availableVL, availableSL, employmentStatus, dateHired, e_status
+                )
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ");
+
+                if (!$stmt) {
+                    throw new Exception("Failed to prepare statement: " . $conn->error);
+                }
+
+                $stmt->bind_param(
+                    "sssssssssssssssiiiidddiisss",
+                    $lastName, $firstName, $middleName, $gender,
+                    $civilStatus, $address, $dateOfBirth, $placeOfBirth,
+                    $sss, $pagIbig, $philhealth, $tin, $emailAddress,
+                    $employeeID, $mobileNumber, $departmentID, $designationID, 
+                    $shiftID, $teamIDValue, $basicPay, $dailyRate, $hourlyRate,
+                    $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired, $e_status
+                );
+
+                if (!$stmt->execute()) {
+                    throw new Exception("Failed to execute statement: " . $stmt->error);
+                }
+
+            return $stmt->insert_id;
         }
 
-        public function addNewEmployee_reg($lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, 
+        public function addNewEmployee_reg($conn, $lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, 
             $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID,
             $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired, $dateRegularized) {
             $teamIDValue = ($teamID === NULL || $teamID === '') ? "NULL" : "'" . (int)$teamID . "'";
-            $addEmployee = "
-                INSERT INTO ".$this->employees." (lastName, firstName, middleName, gender, civilStatus, address, dateOfBirth, placeOfBirth, 
-                sss, pagIbig, philhealth, tin, emailAddress, employeeID, mobileNumber, departmentID, designationID, shiftID, teamID, basicPay, dailyRate, hourlyRate, availableVL, availableSL, employmentStatus, dateHired, dateRegularized, e_status)
-                VALUES ('".$lastName."', '".$firstName."', '".$middleName."', '".$gender."', '".$civilStatus."', '".$address."', '".$dateOfBirth."', '".$placeOfBirth."',
-                '".$sss."', '".$pagIbig."', '".$philhealth."', '".$tin."', '".$emailAddress."', '".$employeeID."', '".$mobileNumber."', 
-                '".$departmentID."', '".$designationID."', '".$shiftID."', ".$teamIDValue.", '".$basicPay."', '".$dailyRate."', '".$hourlyRate."', '".$vacationLeaves."', '".$sickLeaves."', '".$employmentStatus."', '".$dateHired."', '".$dateRegularized."', 'Active')";
-            return $addEmployee;
+            // $addEmployee = "
+            //     INSERT INTO ".$this->employees." (lastName, firstName, middleName, gender, civilStatus, address, dateOfBirth, placeOfBirth, 
+            //     sss, pagIbig, philhealth, tin, emailAddress, employeeID, mobileNumber, departmentID, designationID, shiftID, teamID, basicPay, dailyRate, hourlyRate, availableVL, availableSL, employmentStatus, dateHired, dateRegularized, e_status)
+            //     VALUES ('".$lastName."', '".$firstName."', '".$middleName."', '".$gender."', '".$civilStatus."', '".$address."', '".$dateOfBirth."', '".$placeOfBirth."',
+            //     '".$sss."', '".$pagIbig."', '".$philhealth."', '".$tin."', '".$emailAddress."', '".$employeeID."', '".$mobileNumber."', 
+            //     '".$departmentID."', '".$designationID."', '".$shiftID."', ".$teamIDValue.", '".$basicPay."', '".$dailyRate."', '".$hourlyRate."', '".$vacationLeaves."', '".$sickLeaves."', '".$employmentStatus."', '".$dateHired."', '".$dateRegularized."', 'Active')";
+            
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->employees."
+                (
+                    lastName, firstName, middleName, gender, 
+                    civilStatus, address, dateOfBirth, placeOfBirth, 
+                    sss, pagIbig, philhealth, tin, emailAddress, employeeID,
+                    mobileNumber, departmentID, designationID, shiftID, teamID, 
+                    basicPay, dailyRate, hourlyRate, availableVL, availableSL, 
+                    employmentStatus, dateHired, dateRegularized, e_status
+                )
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ");
+
+                if (!$stmt) {
+                    throw new Exception("Failed to prepare statement: " . $conn->error);
+                }
+
+                $stmt->bind_param(
+                    "ssss
+                    ssss
+                    ssssss
+                    siiii
+                    dddii
+                    ssss",
+                    $lastName, $firstName, $middleName, $gender,
+                    $civilStatus, $address, $dateOfBirth, $placeOfBirth,
+                    $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID,
+                    $mobileNumber, $departmentID, $designationID, $shiftID, $teamIDValue,
+                    $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves,
+                    $employmentStatus, $dateHired, $dateRegularized, 'Active'
+                );
+
+                if (!$stmt->execute()) {
+                    throw new Exception("Failed to execute statement: " . $stmt->error);
+                }
+
+            return $stmt->insert_id;
         }
 
-        public function viewLastEmployee() {
-            $lastEmployee = "
-                SELECT id FROM ".$this->employees." 
-                ORDER BY id DESC LIMIT 1";
-            return $lastEmployee;
+        public function addEmployeeRequirements($conn, $employeeID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney) {
+            // $addRequirement = "
+            //     INSERT INTO ".$this->requirements." (empID, req_sss, req_pagIbig, req_philhealth, req_tin, req_nbi, req_medicalExam, req_2x2pic, req_vaccineCard, req_psa, req_validID, req_helloMoney)
+            //     VALUES ('".$employeeID."', '".$req_sss."', '".$req_pagIbig."', '".$req_philhealth."', '".$req_tin."', '".$req_nbi."', '".$req_medicalExam."', '".$req_2x2pic."', '".$req_vaccineCard."', '".$req_psa."', '".$req_validID."', '".$req_helloMoney."')";
+
+            $stmt = $conn->prepare("
+            INSERT INTO ".$this->requirements."
+            (
+                empID, req_sss, req_pagIbig, req_philhealth, 
+                req_tin, req_nbi, req_medicalExam, req_2x2pic, 
+                req_vaccineCard, req_psa, req_validID, req_helloMoney
+            )
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "iiiiiiiiiiii",
+                $employeeID, $req_sss, $req_pagIbig, $req_philhealth, 
+                $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, 
+                $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+            return true;
         }
 
-        public function addEmployeeRequirements($employeeID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney) {
-            $addRequirement = "
-                INSERT INTO ".$this->requirements." (empID, req_sss, req_pagIbig, req_philhealth, req_tin, req_nbi, req_medicalExam, req_2x2pic, req_vaccineCard, req_psa, req_validID, req_helloMoney)
-                VALUES ('".$employeeID."', '".$req_sss."', '".$req_pagIbig."', '".$req_philhealth."', '".$req_tin."', '".$req_nbi."', '".$req_medicalExam."', '".$req_2x2pic."', '".$req_vaccineCard."', '".$req_psa."', '".$req_validID."', '".$req_helloMoney."')";
-            return $addRequirement;
-        }
+        public function addEmployeeWeekOff($conn, $employeeID, $wo_mon, $wo_tue, $wo_wed, $wo_thu, $wo_fri, $wo_sat, $wo_sun) {
+            // $addWeekOff = "
+            //     INSERT INTO ".$this->weekOff." (empID, wo_mon, wo_tue, wo_wed, wo_thu, wo_fri, wo_sat, wo_sun)
+            //     VALUES ('".$employeeID."', '".$wo_mon."', '".$wo_tue."', '".$wo_wed."', '".$wo_thu."', '".$wo_fri."', '".$wo_sat."', '".$wo_sun."')";
 
-        public function addEmployeeWeekOff($employeeID, $wo_mon, $wo_tue, $wo_wed, $wo_thu, $wo_fri, $wo_sat, $wo_sun) {
-            $addWeekOff = "
-                INSERT INTO ".$this->weekOff." (empID, wo_mon, wo_tue, wo_wed, wo_thu, wo_fri, wo_sat, wo_sun)
-                VALUES ('".$employeeID."', '".$wo_mon."', '".$wo_tue."', '".$wo_wed."', '".$wo_thu."', '".$wo_fri."', '".$wo_sat."', '".$wo_sun."')";
-            return $addWeekOff;
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->weekOff."
+                (
+                    empID, wo_mon, wo_tue, wo_wed, 
+                    wo_thu, wo_fri, wo_sat, wo_sun
+                )
+                    VALUES (?,?,?,?,?,?,?,?)
+                ");
+
+                if (!$stmt) {
+                    throw new Exception("Failed to prepare statement: " . $conn->error);
+                }
+
+                $stmt->bind_param(
+                    "iiiiiiii",
+                    $employeeID, $wo_mon, $wo_tue, $wo_wed, 
+                    $wo_thu, $wo_fri, $wo_sat, $wo_sun, 
+                );
+
+                if (!$stmt->execute()) {
+                    throw new Exception("Failed to execute statement: " . $stmt->error);
+                }
+            return true;
         }
 
         public function updateEmployeeInfo_reg($updateUserID, $updateLastName, $updateFirstName, $updateMiddleName, $updateGender, $updateCivilStatus, $updateAddress, 

@@ -2203,7 +2203,7 @@
                             </div>
 
                             <div class="row g-2 allReferralSection">
-                                <div class="flex space-x-4">
+                                <div class="flex space-x-4 allAdjustmentsSection">
                                     <!-- REIMBURSEMENTS -->
                                     <div class="flex-1 bg-lightblue p-2 border border-gray-300">
                                         <div class="mb-4">

@@ -61,16 +61,30 @@
                     $_SESSION['teamID'] = $userDetails['teamID'];
                     $_SESSION['shiftID'] = $userDetails['shiftID'];
 
+                    // LEVEL ID - GUIDE
+                    /*
+                        LEVEL 1 = USER ACCESS
+                                = AGENTS
+                        LEVEL 2 = TEAM ACCESS
+                                = TEAM LEADS, MANAGER, IT SUPERVISOR
+                        LEVEL 3 = SUPER ADMIN ACCESS
+                                = PAYROLL OFFICER, SPECIFIC EMPLOYEES, DEVELOPER
+                        LEVEL 4 = HR DTR ACCESS
+                                = SPECIFIC HR EMPLOYEES
+                        LEVEL 5 = HR ADMIN ACCESS
+                                = SPECIFIC HR EMPLOYEES
+                    */
+
                     // SESSION TIMEOUT 
                     $_SESSION['start'] = time();
                     if ($userDetails['levelID'] == 1) {
-                        $_SESSION['expire'] = $_SESSION['start'] + (60 * 30); // AGENT LEVEL
+                        $_SESSION['expire'] = $_SESSION['start'] + (60 * 15); // AGENT LEVEL
                     }
                     else if ($userDetails['levelID'] == 2 || $userDetails['levelID'] == 6) {
                         $_SESSION['expire'] = $_SESSION['start'] + (60 * 30); // TEAM LEAD & IT SUPERVISOR & MANAGER LEVEL
                     }
                     else if ($userDetails['levelID'] == 3) {
-                        $_SESSION['expire'] = $_SESSION['start'] + (60 * 60); // ADMIN LEVEL
+                        $_SESSION['expire'] = $_SESSION['start'] + (60 * 30); // ADMIN LEVEL
                     }
                     else if ($userDetails['levelID'] == 4 || $userDetails['levelID'] == 5) {
                         $_SESSION['expire'] = $_SESSION['start'] + (60 * 30); // HR & ADMIN STAFF , HR GENERALIST LEVEL
@@ -78,7 +92,6 @@
 
                     // CHECK SCHEDULED CHANGE FOR VITAL INFORMATION
                     $updateEmpInfo = mysqli_query($this->dbConnect(), "SELECT * FROM ".$this->updateEmpInfo." WHERE empID = ".$userDetails['id']);
-                    $updateEmpInfoCount = mysqli_num_rows($updateEmpInfo);
                     $updateEmpInfoDetails = mysqli_fetch_array($updateEmpInfo);
 
                     if ($updateEmpInfoDetails['status'] == "Scheduled") {
@@ -98,11 +111,6 @@
                         $_SESSION['updateEmpInfo'] = 0;
                     }
 
-                    // // RETURN VALUES
-                    // $result[0] = '1';
-                    // $result[1] = $userDetails['levelID'];
-                    // $result[2] = $userDetails['e_status'];
-                    
                     return $result;
                 }
                 else {
