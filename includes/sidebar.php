@@ -116,6 +116,9 @@
                 <a href="../pages/admin_disputes.php" class="block py-2.5 px-4 text-white rounded transition duration-200 hover:bg-gray-700 no-underline hover:text-white hover:no-underline">
                     Disputes
                 </a>
+                <a href="../pages/admin_notifications.php" class="block py-2.5 px-4 text-white rounded transition duration-200 hover:bg-gray-700 no-underline hover:text-white hover:no-underline">
+                    Memo
+                </a>
                 <?php }
                     if ($_SESSION['levelID'] == '2' && $_SESSION['activated'] == 1) { // TEAM LEAD & IT SUPERVISOR & MANAGER LEVEL
                 ?>
