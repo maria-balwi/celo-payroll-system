@@ -1417,24 +1417,25 @@
             $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID,
             $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired, $dateRegularized) {
             $teamIDValue = ($teamID === NULL || $teamID === '') ? "NULL" : "'" . (int)$teamID . "'";
+            $e_status = "Active";
             // $addEmployee = "
             //     INSERT INTO ".$this->employees." (lastName, firstName, middleName, gender, civilStatus, address, dateOfBirth, placeOfBirth, 
             //     sss, pagIbig, philhealth, tin, emailAddress, employeeID, mobileNumber, departmentID, designationID, shiftID, teamID, basicPay, dailyRate, hourlyRate, availableVL, availableSL, employmentStatus, dateHired, dateRegularized, e_status)
             //     VALUES ('".$lastName."', '".$firstName."', '".$middleName."', '".$gender."', '".$civilStatus."', '".$address."', '".$dateOfBirth."', '".$placeOfBirth."',
             //     '".$sss."', '".$pagIbig."', '".$philhealth."', '".$tin."', '".$emailAddress."', '".$employeeID."', '".$mobileNumber."', 
             //     '".$departmentID."', '".$designationID."', '".$shiftID."', ".$teamIDValue.", '".$basicPay."', '".$dailyRate."', '".$hourlyRate."', '".$vacationLeaves."', '".$sickLeaves."', '".$employmentStatus."', '".$dateHired."', '".$dateRegularized."', 'Active')";
-            
+
             $stmt = $conn->prepare("
-                INSERT INTO ".$this->employees."
+                INSERT INTO " . $this->employees . "
                 (
-                    lastName, firstName, middleName, gender, 
-                    civilStatus, address, dateOfBirth, placeOfBirth, 
+                    lastName, firstName, middleName, gender,
+                    civilStatus, address, dateOfBirth, placeOfBirth,
                     sss, pagIbig, philhealth, tin, emailAddress, employeeID,
-                    mobileNumber, departmentID, designationID, shiftID, teamID, 
-                    basicPay, dailyRate, hourlyRate, availableVL, availableSL, 
+                    mobileNumber, departmentID, designationID, shiftID, teamID,
+                    basicPay, dailyRate, hourlyRate, availableVL, availableSL,
                     employmentStatus, dateHired, dateRegularized, e_status
                 )
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 ");
 
                 if (!$stmt) {
@@ -1442,18 +1443,13 @@
                 }
 
                 $stmt->bind_param(
-                    "ssss
-                    ssss
-                    ssssss
-                    siiii
-                    dddii
-                    ssss",
+                    "sssssssssssssssiiiidddiissss",
                     $lastName, $firstName, $middleName, $gender,
                     $civilStatus, $address, $dateOfBirth, $placeOfBirth,
                     $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID,
                     $mobileNumber, $departmentID, $designationID, $shiftID, $teamIDValue,
                     $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves,
-                    $employmentStatus, $dateHired, $dateRegularized, 'Active'
+                    $employmentStatus, $dateHired, $dateRegularized, $e_status
                 );
 
                 if (!$stmt->execute()) {

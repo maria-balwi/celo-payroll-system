@@ -1673,7 +1673,7 @@
                                     </div>
                                 </div>
 
-                                <div class="row g-2 mb-2 employeeSalaryRow">
+                                <div class="row g-2 mb-2">
                                     <div class="col-4">
                                         <label for="basicPay">Basic Pay:</label>
                                         <input type="number" class="form-control" id="basicPay" name="basicPay" step="0.01">
