@@ -2265,9 +2265,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 2 AND 
-                designationID IN (6,16,17) AND
+                employees.designationID IN (6,16,17) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -2277,9 +2279,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 2 AND 
-                designationID IN (6,16,17) AND
+                employees.designationID IN (6,16,17) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -2289,9 +2293,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 6 AND 
-                designationID IN (20,25) AND
+                employees.designationID IN (20,25) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -2301,9 +2307,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 6 AND 
-                designationID IN (20,25) AND
+                employees.designationID IN (20,25) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -2313,9 +2321,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 7 AND 
-                designationID IN (21,22,38,39) AND
+                employees.designationID IN (21,22,38,39) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -2325,9 +2335,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 7 AND 
-                designationID IN (21,22,38,39) AND
+                employees.designationID IN (21,22,38,39) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -2337,9 +2349,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 8 AND 
-                designationID = 24 AND
+                employees.designationID = 24 AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -2349,9 +2363,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 8 AND 
-                designationID = 24 AND
+                employees.designationID = 24 AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -2361,9 +2377,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 4 AND 
-                designationID IN (10,11,13,19) AND
+                employees.designationID IN (10,11,13,19) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -2373,9 +2391,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 4 AND 
-                designationID IN (10,11,13,19) AND
+                employees.designationID IN (10,11,13,19) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -2385,9 +2405,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID IN (8,36,37) AND
+                employees.designationID IN (8,36,37) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -2397,9 +2419,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID IN (8,36,37) AND
+                employees.designationID IN (8,36,37) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -2409,9 +2433,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID IN (7,18,31,32,33) AND
+                employees.designationID IN (7,18,31,32,33) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -2421,9 +2447,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID IN (7,18,31,32,33) AND
+                employees.designationID IN (7,18,31,32,33) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -2433,9 +2461,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID IN (9,34,35) AND
+                employees.designationID IN (9,34,35) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -2445,9 +2475,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID IN (9,34,35) AND
+                employees.designationID IN (9,34,35) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }

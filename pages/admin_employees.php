@@ -691,7 +691,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -704,7 +704,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='employeeView cursor-pointer'>";
@@ -712,7 +712,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -729,7 +729,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -742,7 +742,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='resignedView cursor-pointer'>";
@@ -750,7 +750,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -787,7 +787,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -800,7 +800,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='employeeView cursor-pointer'>";
@@ -808,7 +808,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -838,7 +838,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='resignedView cursor-pointer'>";
@@ -846,7 +846,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -883,7 +883,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -896,7 +896,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='employeeView cursor-pointer'>";
@@ -904,7 +904,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -934,7 +934,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='resignedView cursor-pointer'>";
@@ -942,7 +942,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -979,7 +979,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -992,7 +992,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='employeeView cursor-pointer'>";
@@ -1000,7 +1000,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -1017,7 +1017,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -1030,7 +1030,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='resignedView cursor-pointer'>";
@@ -1038,7 +1038,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -1075,7 +1075,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -1088,7 +1088,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='employeeView cursor-pointer'>";
@@ -1096,7 +1096,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -1126,7 +1126,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='resignedView cursor-pointer'>";
@@ -1134,7 +1134,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -1171,7 +1171,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -1184,7 +1184,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='employeeView cursor-pointer'>";
@@ -1192,7 +1192,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -1209,7 +1209,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -1222,7 +1222,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='resignedView cursor-pointer'>";
@@ -1230,7 +1230,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -1267,7 +1267,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -1280,7 +1280,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='employeeView cursor-pointer'>";
@@ -1288,7 +1288,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -1305,7 +1305,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -1318,7 +1318,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='resignedView cursor-pointer'>";
@@ -1326,7 +1326,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -1363,7 +1363,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -1376,7 +1376,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='employeeView cursor-pointer'>";
@@ -1384,7 +1384,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
@@ -1401,7 +1401,7 @@
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                                                         <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
-                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                                        <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -1414,7 +1414,7 @@
                                                             $employee_employeeName = $employeeDetails['firstName'] . " " . $employeeDetails['lastName'];
                                                             $employee_emailAddress = $employeeDetails['emailAddress'];
                                                             $employee_mobileNumber = $employeeDetails['mobileNumber'];
-                                                            $employee_department = $employeeDetails['departmentName'];
+                                                            $employee_position = $employeeDetails['position'];
 
 
                                                             echo "<tr data-id='" . $employee_id . "' class='resignedView cursor-pointer'>";
@@ -1422,7 +1422,7 @@
                                                             echo "<td class =' text-left whitespace-nowrap'>" . $employee_employeeName . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_emailAddress . "</td>";
                                                             echo "<td class ='whitespace-nowrap'>" . $employee_mobileNumber . "</td>";
-                                                            echo "<td class ='whitespace-nowrap'>" . $employee_department . "</td>";
+                                                            echo "<td class ='whitespace-nowrap'>" . $employee_position . "</td>";
                                                             echo "</td>";
                                                         }
                                                     ?>
