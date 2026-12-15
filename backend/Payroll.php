@@ -1364,18 +1364,22 @@
 
         public function getAttendanceInfo($attendanceID) {
             $attendanceInfo = "
-                SELECT disputeID, empID, employeeID, firstName, lastName,
+                SELECT disputeID, empID, employee.employeeID, employee.firstName, employee.lastName,
                 DATE_FORMAT(dateFiled, '%M %d, %Y') AS dateFiled,
                 attendanceDate_timeIn AS date_timeIn, attendanceDate_timeOut AS date_timeOut,
                 DATE_FORMAT(attendanceDate_timeIn, '%M %d, %Y') AS attendanceDate_timeIn,
                 DATE_FORMAT(attendanceDate_timeOut, '%M %d, %Y') AS attendanceDate_timeOut,
                 attendanceTime_timeIn, attendanceTime_timeOut, lateMins, undertimeMins,
-                logTypeID_timeIn, logTypeID_timeOut, reason, dispute.status, remarks
+                logTypeID_timeIn, logTypeID_timeOut, reason, dispute.status, remarks, 
+                CONCAT(reviewer.firstName, ' ', reviewer.lastName) AS reviewedBy,
+                DATE_FORMAT(reviewedAt, '%b %d, %Y %h:%i %p') AS reviewedAt
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
                 INNER JOIN ".$this->employees." AS employee
                 ON disputeAttendance.empID = employee.id
+                LEFT JOIN ".$this->employees." AS reviewer
+                ON reviewer.id = dispute.reviewedBy
                 WHERE dispute.attendanceID = '$attendanceID'";
             return $attendanceInfo;
         }
@@ -1446,8 +1450,13 @@
             return $addLeaveReviewDetails;
         }
 
-        public function updateDisputeStatus($disputeID, $status, $remarks) {
-            $updateDisputeStatus = "UPDATE ".$this->disputes." SET status = '$status', remarks = '$remarks' WHERE disputeID = '$disputeID'";
+        public function updateDisputeStatus($disputeID, $status, $remarks, $reviewedBy) {
+            $updateDisputeStatus = "UPDATE ".$this->disputes." SET 
+            status = '$status', 
+            remarks = '$remarks',
+            reviewedBy = '$reviewedBy', 
+            reviewedAt = CURRENT_TIMESTAMP
+            WHERE disputeID = '$disputeID'";
             return $updateDisputeStatus;
         }
 

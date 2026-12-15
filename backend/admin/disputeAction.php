@@ -163,6 +163,7 @@
             $lateMins = $attendance['lateMins'];
             $undertimeMins = $attendance['undertimeMins'];
             $remarks = $_POST['remark'];
+            $reviewedBy = $_SESSION['id'];  
 
             $getShiftIDQuery = mysqli_query($conn, $users->getShiftInfo($empID));
             $shiftID = mysqli_fetch_array($getShiftIDQuery)['shiftID'];
@@ -183,7 +184,7 @@
             }
 
             // UPDATE DISPUTE STATUS
-            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Approved", $remarks));
+            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Approved", $remarks, $reviewedBy));
 
             // AUDIT TRAIL
             $at_empID = $_SESSION['id'];
@@ -248,7 +249,7 @@
             mysqli_query($conn, $payroll->updateLeaveStatus($dispute['leaveID'], $isPaid));
 
             // UPDATE DISPUTE STATUS
-            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Approved", $remarks));
+            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Approved", $remarks, $reviewedBy));
 
             // AUDIT TRAIL
             $at_empID = $_SESSION['id'];
@@ -285,7 +286,7 @@
             mysqli_query($conn, $payroll->updateOvertimeStatus($dispute['overtimeID'], $isPaid));
             
             // UPDATE DISPUTE STATUS
-            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Approved", $remarks));
+            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Approved", $remarks, $reviewedBy));
             
             // AUDIT TRAIL
             $at_empID = $_SESSION['id'];
@@ -306,6 +307,7 @@
         $dispute = mysqli_fetch_array($getDisputeResult);
         $type = $_POST['type'];
         $remarks = "Disapproved by " . $_SESSION['employeeName'];
+        $reviewedBy = $_SESSION['id'];
 
         if ($type == "attendance") {
             $getAttendanceQuery = $payroll->getAttendanceInfo($dispute['attendanceID']);
@@ -315,7 +317,7 @@
             $empID = $attendance['empID'];
 
             // UPDATE DISPUTE STATUS
-            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Disapproved", $remarks));
+            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Disapproved", $remarks, $reviewedBy));
 
             // AUDIT TRAIL
             $at_empID = $_SESSION['id'];
@@ -336,7 +338,7 @@
             $empID = $leave['empID'];
 
             // UPDATE DISPUTE STATUS
-            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Disapproved", $remarks));
+            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Disapproved", $remarks, $reviewedBy));
 
             // AUDIT TRAIL
             $at_empID = $_SESSION['id'];
@@ -357,7 +359,7 @@
             $empID = $overtime['empID'];
 
             // UPDATE DISPUTE STATUS
-            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Disapproved", $remarks));
+            mysqli_query($conn, $payroll->updateDisputeStatus($disputeID, "Disapproved", $remarks, $reviewedBy));
 
             // AUDIT TRAIL
             $at_empID = $_SESSION['id'];

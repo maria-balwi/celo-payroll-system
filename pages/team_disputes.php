@@ -1666,15 +1666,45 @@
                                 </div>
                             </div>
 
-                            <div class="row g-2 mb-1 remarksSection">
+                            <!-- <div class="row g-2 mb-1 remarksSection">
+                                <div class="col-12">
+                                    <label for="viewRemarks">Remarks:</label>
+                                </div>
+                            </div> 
+                            
+                            <div class="row g-2 mb-2 remarksSection">
+                                <div class="col-12">
+                                    <input type="text" class="form-control" id="viewRemarks" disabled readonly>
+                                </div>
+                            </div> x-->
+
+                            <div class="row g-2 mb-2 reviewerSection">
+                                <div class="col-6">
+                                    <label for="viewReviewedBy">Reviewed By:</label>
+                                </div>
+                                <div class="col-6">
+                                    <label for="viewReviewedAt">Reviewed At:</label>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-2 reviewerSection">
+                                <div class="col-6">
+                                    <input type="text" class="form-control" id="viewReviewedBy" disabled>
+                                </div>
+                                <div class="col-6">
+                                    <input type="text" class="form-control" id="viewReviewedAt" disabled>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-1 reviewerSection">
                                 <div class="col-12">
                                     <label for="viewRemarks">Remarks:</label>
                                 </div>
                             </div>
 
-                            <div class="row g-2 mb-2 remarksSection">
+                            <div class="row g-2 mb-2 reviewerSection">
                                 <div class="col-12">
-                                    <input type="text" class="form-control" id="viewRemarks" disabled readonly>
+                                    <input type="text" class="form-control" id="viewRemarks" disabled>
                                 </div>
                             </div>
                         </div>

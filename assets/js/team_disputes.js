@@ -55,6 +55,7 @@ $(document).ready(function() {
     $('.overtimeSection').hide();
     $('.reasonSection').hide();
     $('.remarksSection').hide();
+    $('.reviewerSection').hide();
 
     $('#dataType').change(function() {
         if ($(this).val() == 1) {
@@ -312,10 +313,19 @@ $(document).ready(function() {
                     $('#viewAttendanceLogType_timeOut').val(res.data.logTypeID_timeOut == 3 ? 'Undertime' : 'Time Out');
                     $('#viewReason').val(res.data.reason);
                     $('#viewRemarks').val(res.data.remarks);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
                     
                     $('#approveDispute').hide();
                     $('#disapproveDispute').hide();
                     $('.remarksSection').show();
+
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
 
                     $("#viewModal").modal("show");
                 }
@@ -376,7 +386,21 @@ $(document).ready(function() {
                             cancelButtonColor: '#6c757d',
                             confirmButtonText: 'Yes',
                             cancelButtonText: 'Cancel',
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/disputeAction.php",
@@ -385,7 +409,10 @@ $(document).ready(function() {
                                         id_dispute: id_dispute,
                                         type: 'attendance',
                                         action: 'approve',
-                                        remark: remarkOptions[result.value]   
+                                        remark: remarkOptions[result.value],
+                                        latitude:  loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -431,7 +458,21 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/disputeAction.php",
@@ -439,7 +480,10 @@ $(document).ready(function() {
                                     data: {
                                         id_dispute: id_dispute,
                                         type: 'attendance',
-                                        action: 'disapprove'
+                                        action: 'disapprove', 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -575,7 +619,21 @@ $(document).ready(function() {
                             denyButtonText: 'Yes - Unpaid Leave',
                             cancelButtonText: 'Cancel',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/disputeAction.php",
@@ -584,7 +642,10 @@ $(document).ready(function() {
                                         id_dispute: id_dispute,
                                         type: 'leave',
                                         action: 'approve', 
-                                        isPaid: 1
+                                        isPaid: 1, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -609,7 +670,10 @@ $(document).ready(function() {
                                         id_dispute: id_dispute,
                                         type: 'leave',
                                         action: 'approve',
-                                        isPaid: 0
+                                        isPaid: 0,
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -655,7 +719,21 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/disputeAction.php",
@@ -663,7 +741,10 @@ $(document).ready(function() {
                                     data: {
                                         id_dispute: id_dispute,
                                         type: 'leave',
-                                        action: 'disapprove'
+                                        action: 'disapprove', 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -781,7 +862,21 @@ $(document).ready(function() {
                             denyButtonText: 'Yes - Unpaid Overtime',
                             cancelButtonText: 'Cancel',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/disputeAction.php",
@@ -790,7 +885,10 @@ $(document).ready(function() {
                                         id_dispute: id_dispute,
                                         type: 'overtime',
                                         action: 'approve', 
-                                        isPaid: 1
+                                        isPaid: 1, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -815,7 +913,10 @@ $(document).ready(function() {
                                         id_dispute: id_dispute,
                                         type: 'overtime',
                                         action: 'approve', 
-                                        isPaid: 0
+                                        isPaid: 0, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -861,7 +962,21 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/disputeAction.php",
@@ -869,7 +984,10 @@ $(document).ready(function() {
                                     data: {
                                         id_dispute: id_dispute,
                                         type: 'overtime',
-                                        action: 'disapprove'
+                                        action: 'disapprove', 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {

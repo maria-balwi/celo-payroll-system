@@ -138,7 +138,21 @@ $(document).ready(function() {
                             denyButtonText: 'Yes - Unpaid Leave',
                             cancelButtonText: 'Cancel',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/leaveAction.php",
@@ -146,7 +160,10 @@ $(document).ready(function() {
                                     data: {
                                         id_leave: id_leave,
                                         action: 'approve', 
-                                        isPaid: 1
+                                        isPaid: 1, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -169,7 +186,10 @@ $(document).ready(function() {
                                     data: {
                                         id_leave: id_leave,
                                         action: 'approve',
-                                        isPaid: 0
+                                        isPaid: 0, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -214,14 +234,32 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/leaveAction.php",
                                     type: 'POST',
                                     data: {
                                         id_leave: id_leave,
-                                        action: 'disapprove'
+                                        action: 'disapprove', 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {

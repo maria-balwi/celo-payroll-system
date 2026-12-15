@@ -6,6 +6,19 @@
     $changeshift_id = $_POST['id_changeshift'];
     $action = $_POST['action'];
 
+    // LOCATION
+    $latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
     if ($action == "approve") {
         mysqli_query($conn, $employees->approveChangeShift($changeshift_id));
 
@@ -94,7 +107,7 @@
         $at_empID = $_SESSION['id'];
         $at_module = "Team - Change Shift Request";
         $at_action = "Approved Request";
-        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $id));
+        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $id, $latitude, $longitude, $accuracy));
         
         // ERROR MESSAGE
         $em = "Change Shift Request Approved Successfully";
@@ -116,7 +129,7 @@
         $at_empID = $_SESSION['id'];
         $at_module = "Team - Change Shift Request";
         $at_action = "Disapproved Request";
-        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $id));
+        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $id, $latitude, $longitude, $accuracy));
 
         // ERROR MESSAGE
         $em = "Change Shift Request Disapproved Successfully";
