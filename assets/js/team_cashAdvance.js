@@ -138,7 +138,25 @@ $(document).ready(function () {
                 cancelButtonColor: "#6c757d",
                 confirmButtonColor: "#28a745",
                 confirmButtonText: "Yes",
-            }).then((result) => {
+            }).then(async (result) => {
+                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                let loc;
+                try {
+                    loc = await getLocation();
+                } catch (err) {
+                    hideUpdateEmployeeSpinner();
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Location required",
+                        text: "Please allow location access to update employee information.",
+                    });
+                    return;
+                }
+                
+                fileCashAdvance.append("latitude", loc.lat);
+                fileCashAdvance.append("longitude", loc.lng);
+                fileCashAdvance.append("accuracy", loc.acc);
+
                 if (result.isConfirmed) {
                     $.ajax({
                         type: "POST",

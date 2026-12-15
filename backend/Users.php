@@ -61,16 +61,30 @@
                     $_SESSION['teamID'] = $userDetails['teamID'];
                     $_SESSION['shiftID'] = $userDetails['shiftID'];
 
+                    // LEVEL ID - GUIDE
+                    /*
+                        LEVEL 1 = USER ACCESS
+                                = AGENTS
+                        LEVEL 2 = TEAM ACCESS
+                                = TEAM LEADS, MANAGER, IT SUPERVISOR
+                        LEVEL 3 = SUPER ADMIN ACCESS
+                                = PAYROLL OFFICER, SPECIFIC EMPLOYEES, DEVELOPER
+                        LEVEL 4 = HR DTR ACCESS
+                                = SPECIFIC HR EMPLOYEES
+                        LEVEL 5 = HR ADMIN ACCESS
+                                = SPECIFIC HR EMPLOYEES
+                    */
+
                     // SESSION TIMEOUT 
                     $_SESSION['start'] = time();
                     if ($userDetails['levelID'] == 1) {
-                        $_SESSION['expire'] = $_SESSION['start'] + (60 * 30); // AGENT LEVEL
+                        $_SESSION['expire'] = $_SESSION['start'] + (60 * 15); // AGENT LEVEL
                     }
                     else if ($userDetails['levelID'] == 2 || $userDetails['levelID'] == 6) {
                         $_SESSION['expire'] = $_SESSION['start'] + (60 * 30); // TEAM LEAD & IT SUPERVISOR & MANAGER LEVEL
                     }
                     else if ($userDetails['levelID'] == 3) {
-                        $_SESSION['expire'] = $_SESSION['start'] + (60 * 60); // ADMIN LEVEL
+                        $_SESSION['expire'] = $_SESSION['start'] + (60 * 30); // ADMIN LEVEL
                     }
                     else if ($userDetails['levelID'] == 4 || $userDetails['levelID'] == 5) {
                         $_SESSION['expire'] = $_SESSION['start'] + (60 * 30); // HR & ADMIN STAFF , HR GENERALIST LEVEL
@@ -78,7 +92,6 @@
 
                     // CHECK SCHEDULED CHANGE FOR VITAL INFORMATION
                     $updateEmpInfo = mysqli_query($this->dbConnect(), "SELECT * FROM ".$this->updateEmpInfo." WHERE empID = ".$userDetails['id']);
-                    $updateEmpInfoCount = mysqli_num_rows($updateEmpInfo);
                     $updateEmpInfoDetails = mysqli_fetch_array($updateEmpInfo);
 
                     if ($updateEmpInfoDetails['status'] == "Scheduled") {
@@ -98,11 +111,6 @@
                         $_SESSION['updateEmpInfo'] = 0;
                     }
 
-                    // // RETURN VALUES
-                    // $result[0] = '1';
-                    // $result[1] = $userDetails['levelID'];
-                    // $result[2] = $userDetails['e_status'];
-                    
                     return $result;
                 }
                 else {
@@ -189,11 +197,37 @@
             return $user;
         }
 
-        public function addUser($employeeID, $levelID, $password, $activated, $status) {
-            $addUser = "
-                INSERT INTO ".$this->users." (empID, levelID, password, activated, status)
-                VALUES ('$employeeID', '$levelID', '$password', '$activated', '$status')";
-            return $addUser;
+        public function addUser($conn,$employeeID, $levelID, $password, $activated, $status) {
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->users." 
+                (
+                    empID, 
+                    levelID, 
+                    password, 
+                    activated, 
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?)
+            ");
+            
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(  
+                "iisis", 
+                $employeeID, 
+                $levelID, 
+                $password, 
+                $activated, 
+                $status
+            );
+            
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->insert_id;
         }
 
         public function getUserInfo($userID) {
@@ -216,24 +250,36 @@
             return $lastUser;
         }
 
-        public function saveDTR($id, $logTypeID, $shiftID, $attendanceDate, $attendanceTime) {
+        public function saveDTR($id, $logTypeID, $shiftID, $attendanceDate, $attendanceTime, $latitude = null, $longitude = null, $accuracy = null) {
+            $lat = $latitude  !== null ? (float)$latitude  : 'NULL';
+            $lng = $longitude !== null ? (float)$longitude : 'NULL';
+            $acc = $accuracy  !== null ? (float)$accuracy  : 'NULL';
+
             $saveDTR = "
-                INSERT INTO ".$this->attendance." (empID, logTypeID, shiftID, attendanceSource, attendanceDate, attendanceTime)
-                VALUES ('$id', '$logTypeID', '$shiftID', 'FACE', '$attendanceDate', '$attendanceTime')";
+                INSERT INTO ".$this->attendance." (empID, logTypeID, shiftID, attendanceSource, attendanceDate, attendanceTime, latitude, longitude, accuracy)
+                VALUES ('$id', '$logTypeID', '$shiftID', 'FACE', '$attendanceDate', '$attendanceTime', $lat, $lng, $acc)";
             return $saveDTR;
         }
 
-        public function saveDTRLate($id, $logTypeID, $shiftID, $attendanceDate, $attendanceTime, $lateMins) {
+        public function saveDTRLate($id, $logTypeID, $shiftID, $attendanceDate, $attendanceTime, $lateMins, $latitude = null, $longitude = null, $accuracy = null) {
+            $lat = $latitude  !== null ? (float)$latitude  : 'NULL';
+            $lng = $longitude !== null ? (float)$longitude : 'NULL';
+            $acc = $accuracy  !== null ? (float)$accuracy  : 'NULL';
+
             $saveDTR = "
-                INSERT INTO ".$this->attendance." (empID, logTypeID, shiftID, attendanceSource, attendanceDate, attendanceTime, lateMins)
-                VALUES ('$id', '$logTypeID', '$shiftID', 'FACE', '$attendanceDate', '$attendanceTime', '$lateMins')";
+                INSERT INTO ".$this->attendance." (empID, logTypeID, shiftID, attendanceSource, attendanceDate, attendanceTime, lateMins, latitude, longitude, accuracy)
+                VALUES ('$id', '$logTypeID', '$shiftID', 'FACE', '$attendanceDate', '$attendanceTime', '$lateMins', $lat, $lng, $acc)";
             return $saveDTR;
         }
 
-        public function saveDTRUndertime($id, $logTypeID, $shiftID, $attendanceDate, $attendanceTime, $undertimeMins) {
+        public function saveDTRUndertime($id, $logTypeID, $shiftID, $attendanceDate, $attendanceTime, $undertimeMins, $latitude = null, $longitude = null, $accuracy = null) {
+            $lat = $latitude  !== null ? (float)$latitude  : 'NULL';
+            $lng = $longitude !== null ? (float)$longitude : 'NULL';
+            $acc = $accuracy  !== null ? (float)$accuracy  : 'NULL';
+
             $saveDTR = "
-                INSERT INTO ".$this->attendance." (empID, logTypeID, shiftID, attendanceSource, attendanceDate, attendanceTime, undertimeMins)
-                VALUES ('$id', '$logTypeID', '$shiftID', 'FACE', '$attendanceDate', '$attendanceTime', '$undertimeMins')";
+                INSERT INTO ".$this->attendance." (empID, logTypeID, shiftID, attendanceSource, attendanceDate, attendanceTime, undertimeMins, latitude, longitude, accuracy)
+                VALUES ('$id', '$logTypeID', '$shiftID', 'FACE', '$attendanceDate', '$attendanceTime', '$undertimeMins', $lat, $lng, $acc)";
             return $saveDTR;
         }
 
@@ -263,6 +309,15 @@
             $updateUser = "
                 UPDATE {$this->users} 
                 SET levelID = '$levelID' WHERE empID = '$empID'";
+            return $updateUser;
+        }
+
+        public function updateUser($userID, $levelID, $activated) {
+            $updateUser = "
+                UPDATE {$this->users} SET
+                levelID = '$levelID', 
+                activated = '$activated' 
+                WHERE userID = '$userID'";
             return $updateUser;
         }
 

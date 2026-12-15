@@ -39,22 +39,40 @@ $(document).ready(function () {
         $("#updateEmployeeModal button").prop("disabled", false);
     }
 
-    if ($("#adminID").val() == 9 || $("#adminID").val() == 8 || $("#adminID").val() == 15) {
-        $("#btnAddEmployee").show();
-        $("#btnUpdateEmployee").show();
-        $("#btnResignEmployee").show();
-        $("#btnRehireEmployee").show();
-        $(".allAdjustmentsSection").show();
-    } else {
-        $("#btnAddEmployee").hide();
-        $("#btnUpdateEmployee").hide();
-        $("#btnResignEmployee").hide();
-        $("#btnRehireEmployee").hide();
-        $(".allAdjustmentsSection").hide();
-    }
+    // if ($("#adminID").val() == 9 || $("#adminID").val() == 8 || $("#adminID").val() == 15 || $("#adminID").val() == 19) {
+    //     $("#btnAddEmployee").show();
+    //     $("#btnUpdateEmployee").show();
+    //     $("#btnResignEmployee").show();
+    //     $("#btnRehireEmployee").show();
+    //     $(".allAdjustmentsSection").show();
+    // } else {
+    //     $("#btnAddEmployee").hide();
+    //     $("#btnUpdateEmployee").hide();
+    //     $("#btnResignEmployee").hide();
+    //     $("#btnRehireEmployee").hide();
+    //     $(".allAdjustmentsSection").hide();
+    // }
 
+
+    // HR ACCESS
     if ($("#levelID").val() == 4 || $("#levelID").val() == 5) {
         $(".employeeSalaryRow").hide();
+
+        $("#btnAddEmployee").show();
+        $(".allAdjustmentsSection").hide();
+
+        if ($("#levelID").val() == 4) {
+            $("#btnUpdateEmployee").hide();
+            $("#btnResignEmployee").hide();
+            $("#btnRehireEmployee").hide();
+            $("#btnNotifyMissingRequirements").hide();
+        }
+        else {
+            $("#btnUpdateEmployee").show();
+            $("#btnResignEmployee").show();
+            $("#btnRehireEmployee").show();
+            $("#btnNotifyMissingRequirements").show();
+        }
     }
     else {
         $(".employeeSalaryRow").show();
@@ -70,6 +88,8 @@ $(document).ready(function () {
     $("#inactiveSMETable").DataTable();
     $("#activeQATable").DataTable();
     $("#inactiveQATable").DataTable();
+    $("#activeWorkforceTable").DataTable();
+    $("#inactiveWorkforceTable").DataTable();
     $("#activeTLManTable").DataTable();
     $("#inactiveTLManTable").DataTable();
     $("#activeRecruitmentTable").DataTable();
@@ -86,6 +106,8 @@ $(document).ready(function () {
     $("#inactiveFinanceTable").DataTable();
     $("#activeHRTable").DataTable();
     $("#inactiveHRTable").DataTable();
+    $("#activeAdminTable").DataTable();
+    $("#inactiveAdminTable").DataTable();
 
     $('#batchUploadHistory').DataTable();
     var batchUploadHistory = $('#batchUploadHistory').DataTable();
@@ -311,32 +333,6 @@ $(document).ready(function () {
         }
     });
 
-    // CHECK DEPARTMENT TO SHOW MAKE TEAMS AVAILABLE (ADD EMPLOYEE)
-    $("select[id='department']").on("change", function () {
-        var selectDept = $(this).val();
-
-        if (selectDept == 1) {
-            $("#teamID").prop("disabled", false);
-        }
-        else {
-            $("#teamID").prop("disabled", true);
-            $("#teamID").val("");
-        }
-    });
-
-    // CHECK DEPARTMENT TO SHOW MAKE TEAMS AVAILABLE (UPDATE EMPLOYEE)
-    $("select[id='updateDepartment']").on("change", function () {
-        var selectDept = $(this).val();
-
-        if (selectDept == "Operations") {
-            $("#updateTeamID").prop("disabled", false);
-        }
-        else {
-            $("#updateTeamID").prop("disabled", true);
-            $("#updateTeamID").val("");
-        }
-    });
-
 
     // ADD LAST DAY OF WORK BASED ON RESIGNATION DATE
     $('#resignationDate').on('change', function() {
@@ -422,109 +418,6 @@ $(document).ready(function () {
             img.hide();
         }
     });
-
-  // $('#viewUploadPhoto').click(function() {
-  //     const [file] = updateProfilePicture.files;
-  //     if (file) {
-  //         const reader = new FileReader();
-  //         reader.onload = (e) => {
-  //             Swal.fire({
-  //                 title: 'Profile Picture',
-  //                 imageUrl: e.target.result,
-  //                 imageHeight: 200,
-  //             });
-  //         }
-  //         reader.readAsDataURL(file);
-  //     }
-  // });
-
-  // RESIGNNATION STATUS - UPLOAD CLEARANCE FORM
-  // OLD CODE
-  // $("#viewClearanceForm").hide();
-  // $("#clearanceForm").change(function () {
-  //     const [file] = clearanceForm.files;
-  //     const acceptedImageTypes = ["image/jpeg", "image/jpg", "image/png"];
-  //     if (file) {
-  //         const fileType = file["type"];
-  //         if ($.inArray(fileType, acceptedImageTypes) < 0) {
-  //             Swal.fire({
-  //                 icon: "warning",
-  //                 title: "Invalid Picture",
-  //                 text: "Invalid File only accept (JPG/PNG) file",
-  //             });
-  //         }
-  //         else {
-  //             $("#viewClearanceForm").show(); // Enable the view button
-  //         }
-  //     }
-  // });
-
-  // $("#viewClearanceForm").click(function () {
-  //     const [file] = clearanceForm.files;
-  //     if (file) {
-  //         const reader = new FileReader();
-  //         reader.onload = (e) => {
-  //         Swal.fire({
-  //             title: "Clearance Form",
-  //             imageUrl: e.target.result,
-  //             imageHeight: 500,
-  //         });
-  //         };
-  //         reader.readAsDataURL(file);
-  //     }
-  // });
-
-  // $("#viewClearanceForm").hide();
-
-  // $("#clearanceForm").change(function () {
-  //     const [file] = clearanceForm.files;
-
-  //     const acceptedImageTypes = ["image/jpeg", "image/jpg", "image/png"];
-  //     const acceptedPdfTypes = ["application/pdf"];
-
-  //     if (file) {
-  //         const fileType = file.type;
-
-  //         if ($.inArray(fileType, acceptedImageTypes) < 0 && $.inArray(fileType, acceptedPdfTypes) < 0) {
-  //             Swal.fire({
-  //                 icon: "warning",
-  //                 title: "Invalid File",
-  //                 text: "Only JPG, PNG, or PDF files are allowed",
-  //             });
-  //             $("#viewClearanceForm").hide();
-  //         } else {
-  //             $("#viewClearanceForm").show();
-  //         }
-  //     }
-  // });
-
-  // $("#viewClearanceForm").click(function () {
-  //     const [file] = clearanceForm.files;
-
-  //     if (file) {
-  //         const fileType = file.type;
-
-  //         // If it's an image (JPEG/PNG)
-  //         if (fileType.includes("image")) {
-  //             const reader = new FileReader();
-  //             reader.onload = (e) => {
-  //                 Swal.fire({
-  //                     title: "Clearance Form",
-  //                     imageUrl: e.target.result,
-  //                     imageHeight: 500,
-  //                 });
-  //             };
-  //             reader.readAsDataURL(file);
-  //         }
-
-  //         // If it's a PDF
-  //         else if (fileType === "application/pdf") {
-  //             const fileURL = URL.createObjectURL(file);
-
-  //             window.open(fileURL, "_blank"); // Opens PDF in a new tab
-  //         }
-  //     }
-  // });
 
     $("input.attachment[type='checkbox']").on("change", function () {
         const $checkboxes = $("input.attachment[type='checkbox']");
@@ -660,6 +553,7 @@ $(document).ready(function () {
         let addEmployee = new FormData(this);
         var lastName = $("#lastName").val();
         var firstName = $("#firstName").val();
+        var middleName = $("#middleName").val();
         var gender = $("#gender").val();
         var civilStatus = $("#civilStatus").val();
         var address = $("#address").val();
@@ -670,6 +564,7 @@ $(document).ready(function () {
         var mobileNumber = $("#mobileNumber").val();
         var department = $("#department").val();
         var designation = $("#designation").val();
+        var teamID = $("#teamID").val();
         var shiftID = $("#shiftID").val();
         var employmentStatus = $("#employmentStatus").val();
         var dateHired = $("#dateHired").val();
@@ -679,7 +574,7 @@ $(document).ready(function () {
         var hourlyRate = $("#hourlyRate").val();
         var vacationLeaves = $("#vacationLeaves").val();
         var sickLeaves = $("#sickLeaves").val();
-
+        
         if (
         lastName == "" ||
         firstName == "" ||
@@ -712,9 +607,28 @@ $(document).ready(function () {
             cancelButtonColor: "#6c757d",
             confirmButtonColor: "#28a745",
             confirmButtonText: "Yes",
-        }).then((result) => {
+        }).then(async (result) => {
             if (result.isConfirmed) {
                 showAddEmployeeSpinner();
+
+                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                let loc;
+                try {
+                    loc = await getLocation();
+                } catch (err) {
+                    hideUpdateEmployeeSpinner();
+                    Swal.fire({
+                        icon: "warning",
+                        ttile: "Location required",
+                        text: "Please allow location access to update employee information.",
+                    });
+                    return
+                }
+
+                addEmployee.append("latitude", loc.lat);
+                addEmployee.append("longitude", loc.lng);
+                addEmployee.append("accuracy", loc.acc);
+
                 $.ajax({
                     type: "POST",
                     url: "../backend/admin/addEmployee.php",
@@ -724,7 +638,7 @@ $(document).ready(function () {
                     success: function (res) {
                         const data = JSON.parse(res);
                         var message = data.em;
-                        console.log(message);
+
                         if (data.error == 0) {
                             var id = data.id;
                             loadEmployeeData(id);
@@ -794,6 +708,7 @@ $(document).ready(function () {
                     $("#viewID").val(res.data.id);
                     $("#viewLastName").val(res.data.lastName);
                     $("#viewFirstName").val(res.data.firstName);
+                    $("#viewMiddleName").val(res.data.middleName);
                     $("#viewGender").val(res.data.gender);
                     $("#viewCivilStatus").val(res.data.civilStatus);
                     $("#viewAddress").val(res.data.address);
@@ -1152,6 +1067,7 @@ $(document).ready(function () {
                         $("#updateID").val(res.data.id);
                         $("#updateLastName").val(res.data.lastName);
                         $("#updateFirstName").val(res.data.firstName);
+                        $("#updateMiddleName").val(res.data.middleName);
                         $("#updateGender").val(res.data.gender);
                         $("#updateCivilStatus").val(res.data.civilStatus);
                         $("#updateAddress").val(res.data.address);
@@ -1166,7 +1082,10 @@ $(document).ready(function () {
                         $("#updateMobileNumber").val(res.data.mobileNumber);
                         $("#updateDepartment").val(res.data.departmentName);
                         $("#updateDesignation").val(res.data.position);
-                        $("#updateTeamID").val(res.data.team);
+                        if (res.data.departmentName == "Operations") {
+                            $("#updateTeamID").prop("disabled", false);
+                            $("#updateTeamID").val(res.data.teamName);
+                        }
                         $("#updateShiftID").val(
                         res.data.startTime + " - " + res.data.endTime
                         );
@@ -1556,9 +1475,28 @@ $(document).ready(function () {
                 cancelButtonColor: "#6c757d",
                 confirmButtonColor: "#28a745",
                 confirmButtonText: "Yes",
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
-                    showUpdateEmployeeSpinner;
+                    showUpdateEmployeeSpinner();
+
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return;
+                    }
+
+                    updateEmployee.append("latitude", loc.lat);
+                    updateEmployee.append("longitude", loc.lng);
+                    updateEmployee.append("accuracy", loc.acc);
+
                     $.ajax({
                         url: "../backend/admin/updateEmployee.php",
                         type: "POST",
@@ -1588,6 +1526,13 @@ $(document).ready(function () {
                                     text: message,
                                 });
                             }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error",
+                                text: "Failed to update employee information. Please try again.",
+                            });
                         },
                         complete: function () {
                             hideUpdateEmployeeSpinner();
@@ -1640,8 +1585,27 @@ $(document).ready(function () {
                 cancelButtonColor: "#6c757d",
                 confirmButtonColor: "#28a745",
                 confirmButtonText: "Yes",
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
+
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            ttile: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return
+                    }
+
+                    resignEmployee.append("latitude", loc.lat);
+                    resignEmployee.append("longitude", loc.lng);
+                    resignEmployee.append("accuracy", loc.acc);
+
                     $.ajax({
                         type: "POST",
                         url: "../backend/admin/employeeAction.php",
@@ -1649,34 +1613,79 @@ $(document).ready(function () {
                         processData: false,
                         contentType: false,
                         success: function (response) {
-                        const data = JSON.parse(response);
-                        var message = data.em;
-                        if (data.error == 0) {
-                            Swal.fire({
-                            icon: "success",
-                            title: "Success",
-                            text: message,
-                            timer: 2000,
-                            showConfirmButton: false,
-                            }).then(() => {
-                            // Refresh the View Employee Modal with updated data
-                            loadInactiveEmployeeData(resignEmpID);
-                            $("#resignEmployeeModal").modal("hide");
-                            $("#viewResignedModal").modal("show");
-                            // window.location.reload();
-                            });
-                        } else {
-                            Swal.fire({
-                            icon: "warning",
-                            title: "Warning",
-                            text: message,
-                            });
-                        }
+                            const data = JSON.parse(response);
+                            var message = data.em;
+                            if (data.error == 0) {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: "Success",
+                                    text: message,
+                                    timer: 2000,
+                                    showConfirmButton: false,
+                                }).then(() => {
+                                    // Refresh the View Employee Modal with updated data
+                                    loadInactiveEmployeeData(resignEmpID);
+                                    $("#resignEmployeeModal").modal("hide");
+                                    $("#viewResignedModal").modal("show");
+                                    // window.location.reload();
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Warning",
+                                    text: message,
+                                });
+                            }
                         },
                     });
                 }
             });
         }
+    });
+
+    // NOTIFY MISSING REQUIREMENTS
+    $("#btnNotifyMissingRequirements").click(function (e) {
+        Swal.fire({
+            icon: "question",
+            title: "Notify Employees",
+            text: "Are you sure you want to notify the employees with missing requirements?",
+            showCancelButton: true,
+            cancelButtonColor: "#6c757d",
+            confirmButtonColor: "#28a745",
+            confirmButtonText: "Yes",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: "POST",
+                    url: "../backend/admin/notifyMissingRequirements.php",
+                    contentType: false,
+                    processData: false,
+                    success: function (res) {
+                        const data = JSON.parse(res);
+                        var message = data.em;
+                        if (data.error == 0) {
+                            var id = data.id;
+                            loadEmployeeData(id);
+                            Swal.fire({
+                                icon: "success",
+                                title: "Success",
+                                text: message,
+                                timer: 2000,
+                                showConfirmButton: false,
+                            }).then(() => {
+                                $("#addEmployeeModal").modal("hide");
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error",
+                                text: message,
+                            });
+                        }
+                    },
+                });
+            }
+        });
     });
 
     function loadEmployeeData(id_employee) {
@@ -1694,6 +1703,7 @@ $(document).ready(function () {
                     $("#viewID").val(res.data.id);
                     $("#viewLastName").val(res.data.lastName);
                     $("#viewFirstName").val(res.data.firstName);
+                    $("#viewMiddleName").val(res.data.middleName);
                     $("#viewGender").val(res.data.gender);
                     $("#viewCivilStatus").val(res.data.civilStatus);
                     $("#viewAddress").val(res.data.address);
@@ -2300,45 +2310,44 @@ $(document).ready(function () {
     $(document).on("click", ".deleteReferral", function () {
         var empReferralID = $(this).data("id");
         var viewID = $("#viewID").val();
-        console.log({ viewID });
         Swal.fire({
-        icon: "question",
-        title: "Delete Referral",
-        text: "Are you sure you want to delete this referee?",
-        showCancelButton: true,
-        cancelButtonColor: "#6c757d",
-        confirmButtonColor: "#28a745",
-        confirmButtonText: "Yes",
+            icon: "question",
+            title: "Delete Referral",
+            text: "Are you sure you want to delete this referee?",
+            showCancelButton: true,
+            cancelButtonColor: "#6c757d",
+            confirmButtonColor: "#28a745",
+            confirmButtonText: "Yes",
         }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-            url: "../backend/admin/deleteEmpAdjustment.php",
-            type: "POST",
-            data: { empReferralID: empReferralID },
-            success: function (response) {
-                const res = JSON.parse(response);
-                var message = res.em;
-                if (res.error == 0) {
-                loadEmployeeData(viewID);
-                Swal.fire({
-                    icon: "success",
-                    title: "Success",
-                    text: message,
-                    timer: 2000,
-                    showConfirmButton: false,
-                }).then(() => {
-                    $("#viewEmployeeModal").modal("show");
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: "../backend/admin/deleteEmpAdjustment.php",
+                    type: "POST",
+                    data: { empReferralID: empReferralID },
+                    success: function (response) {
+                        const res = JSON.parse(response);
+                        var message = res.em;
+                        if (res.error == 0) {
+                            loadEmployeeData(viewID);
+                            Swal.fire({
+                                icon: "success",
+                                title: "Success",
+                                text: message,
+                                timer: 2000,
+                                showConfirmButton: false,
+                            }).then(() => {
+                                $("#viewEmployeeModal").modal("show");
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error",
+                                text: message,
+                            });
+                        }
+                    },
                 });
-                } else {
-                Swal.fire({
-                    icon: "error",
-                    title: "Error",
-                    text: message,
-                });
-                }
-            },
-            });
-        }
+            }
         });
     });
 
@@ -2823,8 +2832,6 @@ $(document).ready(function () {
                 $("#referrer_empID").val(referrer_empID);
 
                 referee_empID = res.data.id;
-                console.log(referrer_empID);
-                console.log(referee_empID);
             } else {
                 $("#referral_employeeName").val("");
                 $("#referral_dateHired").val("");
@@ -2931,11 +2938,31 @@ $(document).ready(function () {
                 cancelButtonColor: '#6c757d',
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
-            }).then((result) => {
+            }).then(async (result) => {
                 bulkEmployeeForm.append("userPassword", userPassword);
                 bulkEmployeeForm.append("userRetypePassword", userRetypePassword);
                 bulkEmployeeForm.append("csvFile", csvFile);
+
                 if (result.isConfirmed) {
+
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            ttile: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return
+                    }
+
+                    bulkEmployeeForm.append("latitude", loc.lat);
+                    bulkEmployeeForm.append("longitude", loc.lng);
+                    bulkEmployeeForm.append("accuracy", loc.acc);
+
                     $.ajax({
                         url: "../backend/admin/processExcelUpload.php",
                         method: "POST",
@@ -2956,12 +2983,6 @@ $(document).ready(function () {
                                     window.location.reload();
                                 })
                             } else {
-                                // Swal.fire({
-                                //     icon: "error",
-                                //     title: "Error",
-                                //     text: message,
-                                // });
-
                                 let errorHtml = `<p>${data.em}</p>`;
                                 if (data.errorSummary && data.errorSummary.length > 0) {
                                     errorHtml += `<div style="text-align:left; max-height:250px; overflow-y:auto;">`;
@@ -2973,7 +2994,6 @@ $(document).ready(function () {
                                     errorHtml += `</ul></div>`;
                                 }
 
-                                console.log(data.status);
                                 if (data.status === "Failed") {
                                     Swal.fire({
                                         icon: "error",

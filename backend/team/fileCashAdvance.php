@@ -18,6 +18,19 @@
     $maxCycle = 24;
     $cutoffs = $monthsToPay * 2;
 
+    // LOCATION
+    $latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
     function formatDate($date) {
         // GET CURRENT YEAR
         $currentYear = date('Y');
@@ -67,7 +80,7 @@
     $at_empID = $_SESSION['id'];
     $at_module = "Team - Cash Advance";
     $at_action = "Filed Cash Advance";
-    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $id));
+    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $id, $latitude, $longitude, $accuracy));
 
     $em = "Cash Advance Filed Successfully";
     $error = array('error' => 0, 'id' => $lastID, 'em' => $em);

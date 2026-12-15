@@ -17,6 +17,7 @@ $(document).ready(function() {
 
     // $('#approveLeave').hide();
     // $('#disapproveLeave').hide();
+    $('.reviewerSection').hide();
 
     // VIEW LEAVE APPLICATION
     var array = [];
@@ -44,18 +45,30 @@ $(document).ready(function() {
                     $('#viewDateFiled').val(res.data.dateFiled);
                     $('#viewName').val(res.data.employeeName);
                     $('#viewLeaveType').val(res.data.leaveType);
-                    // $('#viewInclusiveDates').val(res.data.effectivityStartDate+' - '+res.data.effectivityEndDate);
                     $('#viewStartDate').val(res.data.effectivityStartDate);
                     $('#viewEndDate').val(res.data.effectivityEndDate);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
+                    $('#viewRemarks').val(res.data.remarks);
                     if (res.data.isPaid == 1 && res.data.status == "Approved") {
                         $('#viewStatus').val(res.data.status + ' (Paid)');
                     }
                     else if (res.data.isPaid == 0 && res.data.status == "Approved") {
                         $('#viewStatus').val(res.data.status + ' (Unpaid)');
                     }
+                    else {
+                        $('#viewStatus').val(res.data.status);  
+                    }
                     $('#approveLeave').hide();
                     $('#disapproveLeave').hide();
+                    
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
 
                     if (res.data.attachment == 1) {
                         $("#viewWithAttachmentRow").show();
@@ -75,10 +88,9 @@ $(document).ready(function() {
                     $('#viewDateFiled').val(res.data.dateFiled);
                     $('#viewName').val(res.data.employeeName);
                     $('#viewLeaveType').val(res.data.leaveType);
-                    // $('#viewInclusiveDates').val(res.data.effectivityStartDate+' - '+res.data.effectivityEndDate);
                     $('#viewStartDate').val(res.data.effectivityStartDate);
                     $('#viewEndDate').val(res.data.effectivityEndDate);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val(res.data.status);
                     $('#approveLeave').show();
                     $('#disapproveLeave').show();
@@ -126,7 +138,21 @@ $(document).ready(function() {
                             denyButtonText: 'Yes - Unpaid Leave',
                             cancelButtonText: 'Cancel',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/leaveAction.php",
@@ -134,7 +160,10 @@ $(document).ready(function() {
                                     data: {
                                         id_leave: id_leave,
                                         action: 'approve', 
-                                        isPaid: 1
+                                        isPaid: 1, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -157,7 +186,10 @@ $(document).ready(function() {
                                     data: {
                                         id_leave: id_leave,
                                         action: 'approve',
-                                        isPaid: 0
+                                        isPaid: 0, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -202,14 +234,32 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/team/leaveAction.php",
                                     type: 'POST',
                                     data: {
                                         id_leave: id_leave,
-                                        action: 'disapprove'
+                                        action: 'disapprove', 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng,
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -250,18 +300,30 @@ $(document).ready(function() {
                     $('#viewDateFiled').val(res.data.dateFiled);
                     $('#viewName').val(res.data.employeeName);
                     $('#viewLeaveType').val(res.data.leaveType);
-                    // $('#viewInclusiveDates').val(res.data.effectivityStartDate+' - '+res.data.effectivityEndDate);
                     $('#viewStartDate').val(res.data.effectivityStartDate);
                     $('#viewEndDate').val(res.data.effectivityEndDate);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
+                    $('#viewRemarks').val(res.data.remarks);
                     if (res.data.isPaid == 1 && res.data.status == "Approved") {
                         $('#viewStatus').val(res.data.status + ' (Paid)');
                     }
                     else if (res.data.isPaid == 0 && res.data.status == "Approved") {
                         $('#viewStatus').val(res.data.status + ' (Unpaid)');
                     }
+                    else {
+                        $('#viewStatus').val(res.data.status);  
+                    }
                     $('#approveLeave').hide();
                     $('#disapproveLeave').hide();
+                    
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
 
                     if (res.data.attachment == 1) {
                         $("#viewWithAttachmentRow").show();
@@ -280,10 +342,9 @@ $(document).ready(function() {
                     $('#viewDateFiled').val(res.data.dateFiled);
                     $('#viewName').val(res.data.employeeName);
                     $('#viewLeaveType').val(res.data.leaveType);
-                    // $('#viewInclusiveDates').val(res.data.effectivityStartDate+' - '+res.data.effectivityEndDate);
                     $('#viewStartDate').val(res.data.effectivityStartDate);
                     $('#viewEndDate').val(res.data.effectivityEndDate);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val(res.data.status);
                     $('#approveLeave').show();
                     $('#disapproveLeave').show();

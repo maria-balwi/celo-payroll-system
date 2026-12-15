@@ -11,6 +11,9 @@ $(document).ready(function() {
     $('#qaTable').DataTable();
     $('#inactiveQATable').DataTable();
 
+    $('#workforceTable').DataTable();
+    $('#inactiveWorkforceTable').DataTable();
+
     $('#tlmanTable').DataTable();
     $('#inactiveTLManTable').DataTable();
 
@@ -32,6 +35,9 @@ $(document).ready(function() {
     $('#financeTable').DataTable();
     $('#inactiveFinanceTable').DataTable();
 
+    $('#itTable').DataTable();
+    $('#inactiveITTable').DataTable();
+
     $('#adminTable').DataTable();
     $('#inactiveAdminTable').DataTable();
 
@@ -50,6 +56,9 @@ $(document).ready(function() {
         $('.userDeactivate').hide();
         $('.userReactivate').hide();
     }
+
+    $(".adminView").hide();
+    $("#adminView").hide();
 
     // ADD USER
     $("#addUserForm").submit(function (e) {
@@ -76,8 +85,27 @@ $(document).ready(function() {
                 cancelButtonColor: '#6c757d',
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
+
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return;
+                    }
+
+                    addUserForm.append("latitude", loc.lat);
+                    addUserForm.append("longitude", loc.lng);
+                    addUserForm.append("accuracy", loc.acc);
+
                     addUserForm.append('employeeID', employeeID);
                     addUserForm.append('password', password);
                     addUserForm.append('retypePassword', retypePassword);
@@ -150,10 +178,60 @@ $(document).ready(function() {
                     $('#viewEmailAdd').val(res.data.emailAddress);
                     $('#viewEmployeeID').val(res.data.employeeID);
                     $('#viewDepartment').val(res.data.departmentName+' - '+res.data.position);
+                    $('#viewLevelID').val(res.data.levelID);
+                    $('#viewStatus').val(res.data.activated == 1 ? 'Activated' : 'Not yet Activated');
+                    let adminUserID = $('#adminUserID').val();
+                    if (adminUserID == 14) {
+                        $(".adminView").show();
+                        $("#adminView").show();
+                    }
+                    else {
+                        $(".adminView").hide();
+                        $("#adminView").hide();
+                    }
                     $('#viewUserModal').modal('show');
                 }
             }
         });
+
+        // UPDATE USER
+        $(document).on('click', '.userUpdate', function() {
+            $("#viewUserModal").modal("hide");
+            var id_user = array[array.length - 1];
+
+            $.ajax({
+                type: "GET",
+                url: "../backend/admin/userModal.php?user_ID=" + id_user,
+                success: function(response) {
+
+                    var res = jQuery.parseJSON(response);
+
+                    if (res.status == 404) {
+                        alert(res.message);
+                    } 
+                    // EMPLOYEE
+                    else if (res.status == 200) {
+                        $('#updateUserID').val(res.data.userID);
+                        $('#updateEmployeeName').val(res.data.firstName+' '+res.data.lastName);
+                        $('#updateEmailAdd').val(res.data.emailAddress);
+                        $('#updateEmployeeID').val(res.data.employeeID);
+                        $('#updateDepartment').val(res.data.departmentName+' - '+res.data.position);
+                        $('#updateLevelID').val(res.data.levelID);
+                        $('#updateStatus').val(res.data.activated == 1 ? 'Activated' : 'Not yet Activated');
+                        let adminUserID = $('#adminUserID').val();
+                        if (adminUserID == 14) {
+                            $(".adminView").show();
+                            $("#adminView").show();
+                        }
+                        else {
+                            $(".adminView").hide();
+                            $("#adminView").hide();
+                        }
+                        $('#updateUserModal').modal('show');
+                    }
+                }
+            });
+        })
 
         // DEACTIVATE USER
         $(document).on('click', '.userDeactivate', function() {
@@ -178,14 +256,30 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
                             if (result.isConfirmed) {
+                                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                                let loc;
+                                try {
+                                    loc = await getLocation();
+                                } catch (err) {
+                                    hideUpdateEmployeeSpinner();
+                                    Swal.fire({
+                                        icon: "warning",
+                                        title: "Location required",
+                                        text: "Please allow location access to update employee information.",
+                                    });
+                                    return;
+                                }
 
                                 $.ajax({
                                     url: "../backend/admin/deactivateUser.php",
                                     type: 'POST',
                                     data: {
-                                        id_user: id_user
+                                        id_user: id_user, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -230,6 +324,90 @@ $(document).ready(function() {
         })
     });
 
+    // UPDATE USER
+    $("#updateUserForm").submit(function (e) {
+        e.preventDefault();
+        
+        let updateUser = new FormData(this);
+        var updateUserID = $("#updateUserID").val();
+        var updateLevelID = $("#updateLevelID").val();
+        var updateStatus = $("#updateStatus").val();
+
+        if (updateUserID == "" || updateLevelID == "" || updateStatus == "") {
+            Swal.fire({
+                icon: "warning",
+                title: "Required Information",
+                text: "Please fill up all the required Information",
+            });
+        }
+        else {
+            Swal.fire({
+                icon: "question",
+                title: "Update User Information",
+                text: "Are you sure you want to save the changes you made?",
+                showCancelButton: true,
+                cancelButtonColor: "#6c757d",
+                confirmButtonColor: "#28a745",
+                confirmButtonText: "Yes",
+            }).then(async (result) => {
+
+                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                let loc;
+                try {
+                    loc = await getLocation();
+                } catch (err) {
+                    hideUpdateEmployeeSpinner();
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Location required",
+                        text: "Please allow location access to update employee information.",
+                    });
+                    return;
+                }
+
+                updateUser.append("latitude", loc.lat);
+                updateUser.append("longitude", loc.lng);
+                updateUser.append("accuracy", loc.acc);
+
+                updateUser.append('updateUserID', updateUserID);
+                updateUser.append('updateLevelID', updateLevelID);
+                updateUser.append('updateStatus', updateStatus);
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: "../backend/admin/updateUser.php",
+                        type: "POST",
+                        data: updateUser,
+                        contentType: false,
+                        processData: false,
+                        success: function (res) {
+                            const data = JSON.parse(res);
+                            var message = data.em;
+                            if (data.error == 0) {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: "Success",
+                                    text: message,
+                                    timer: 2000,
+                                    showConfirmButton: false,
+                                }).then(() => {
+                                    $("#updateUserModal").modal("hide");
+                                    window.location.reload();
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Warning",
+                                    text: message,
+                                });
+                            }
+                        },
+                    });
+                }
+            });
+        }
+
+    });
+
     // RESET PASSWORD 
     $("#resetPasswordForm").submit(function (e) {
         
@@ -259,8 +437,26 @@ $(document).ready(function() {
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
 
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
+                    // GET LOCATION (getLocation() returns { lat, lng, acc })
+                    let loc;
+                    try {
+                        loc = await getLocation();
+                    } catch (err) {
+                        hideUpdateEmployeeSpinner();
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Location required",
+                            text: "Please allow location access to update employee information.",
+                        });
+                        return;
+                    }
+
+                    resetPassword.append("latitude", loc.lat);
+                    resetPassword.append("longitude", loc.lng);
+                    resetPassword.append("accuracy", loc.acc);
+
                     resetPassword.append("userID", userID);
                     resetPassword.append("newPass", newPass);
                     resetPassword.append("retypePass", retypePass);
@@ -405,8 +601,27 @@ $(document).ready(function() {
                     confirmButtonColor: '#28a745',
                     confirmButtonText: 'Yes',
     
-                }).then((result) => {
+                }).then(async (result) => {
                     if (result.isConfirmed) {
+
+                        // GET LOCATION (getLocation() returns { lat, lng, acc })
+                        let loc;
+                        try {
+                            loc = await getLocation();
+                        } catch (err) {
+                            hideUpdateEmployeeSpinner();
+                            Swal.fire({
+                                icon: "warning",
+                                title: "Location required",
+                                text: "Please allow location access to update employee information.",
+                            });
+                            return;
+                        }
+
+                        reactivateForm.append("latitude", loc.lat);
+                        reactivateForm.append("longitude", loc.lng);
+                        reactivateForm.append("accuracy", loc.acc);
+
                         reactivateForm.append("loggedInUserPassword", loggedInUserPassword);
                         reactivateForm.append("password", password);
                         reactivateForm.append("userID", id_user);

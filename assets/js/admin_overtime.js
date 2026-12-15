@@ -8,6 +8,7 @@ $(document).ready(function() {
 
     $('#approveOT').hide();
     $('#disapproveOT').hide();
+    $('.reviewerSection').hide();
     
     // VIEW FILED OT
     var array = [];
@@ -38,16 +39,29 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
-                    // $('#viewStatus').val(res.data.status == 1 ? 'Approved' : 'Disapproved');
+                    $('#viewPurpose').val(res.data.reason);
+
                     if (res.data.isPaid == 1 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Paid)');
                     }
                     else if (res.data.isPaid == 0 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Unpaid)');
                     }
+                    else {
+                        $('#viewStatus').val('Disapproved');
+                    }
+
+                    $('#viewRemarks').val(res.data.remarks);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
                     $('#approveOT').hide();
                     $('#disapproveOT').hide();
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
                     $('#viewFiledOTModal').modal('show');
                 }
                 else if (res.status == 200 && (userDept == 3 && res.data.status == null)) {
@@ -58,7 +72,7 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
                     $('#viewFiledOTModal').modal('show');
 
@@ -75,7 +89,7 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
                     $('#approveOT').show();
                     $('#disapproveOT').show();
@@ -112,7 +126,21 @@ $(document).ready(function() {
                             denyButtonText: 'Yes - Unpaid OT',
                             cancelButtonText: 'Cancel',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/admin/otAction.php",
@@ -120,7 +148,10 @@ $(document).ready(function() {
                                     data: {
                                         id_ot: id_ot,
                                         action: 'approve', 
-                                        isPaid: 1
+                                        isPaid: 1, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -143,7 +174,10 @@ $(document).ready(function() {
                                     data: {
                                         id_ot: id_ot,
                                         action: 'approve', 
-                                        isPaid: 0
+                                        isPaid: 0, 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -188,14 +222,31 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
                                 $.ajax({
                                     url: "../backend/admin/otAction.php",
                                     type: 'POST',
                                     data: {
                                         id_ot: id_ot,
-                                        action: 'disapprove'
+                                        action: 'disapprove', 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -239,16 +290,29 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
-                    // $('#viewStatus').val(res.data.status == 1 ? 'Approved' : 'Disapproved');
+                    $('#viewPurpose').val(res.data.reason);
+
                     if (res.data.isPaid == 1 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Paid)');
                     }
                     else if (res.data.isPaid == 0 && res.data.status == 1) {
                         $('#viewStatus').val('Approved (Unpaid)');
                     }
+                    else {
+                        $('#viewStatus').val('Disapproved');
+                    }
+
+                    $('#viewRemarks').val(res.data.remarks);
+                    $('#viewReviewedBy').val(res.data.reviewedBy);
+                    $('#viewReviewedAt').val(res.data.reviewedAt);
                     $('#approveOT').hide();
                     $('#disapproveOT').hide();
+                    if (res.data.reviewedBy == null || res.data.reviewedBy == "") {
+                        $('.reviewerSection').hide();
+                    }
+                    else {
+                        $('.reviewerSection').show();
+                    }
                 }
                 else if (res.status == 200 && (userDept == 3 && res.data.status == null)) {
                     $('#viewFiledOTID').val(res.data.requestID);
@@ -258,7 +322,7 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
 
                     if (res.isCheck) {
@@ -274,7 +338,7 @@ $(document).ready(function() {
                     $('#viewName').val(res.data.employeeName);
                     $('#viewFromTime').val(res.data.fromTime);
                     $('#viewToTime').val(res.data.toTime);
-                    $('#viewPurpose').val(res.data.remarks);
+                    $('#viewPurpose').val(res.data.reason);
                     $('#viewStatus').val('Pending');
                     $('#approveOT').show();
                     $('#disapproveOT').show();
@@ -288,6 +352,7 @@ $(document).ready(function() {
 
         e.preventDefault();
 
+        var fileOvertime = new FormData();
         var user = $('#user').val();
         var otDate = $('#otDate').val();
         var otType = $('#otType').val();
@@ -310,13 +375,39 @@ $(document).ready(function() {
                 cancelButtonColor: '#6c757d',
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
-            }).then((result) => {
+            }).then(async (result) => {
+                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                let loc;
+                try {
+                    loc = await getLocation();
+                } catch (err) {
+                    hideUpdateEmployeeSpinner();
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Location required",
+                        text: "Please allow location access to update employee information.",
+                    });
+                    return;
+                }
+
+                fileOvertime.append("latitude", loc.lat);
+                fileOvertime.append("longitude", loc.lng);
+                fileOvertime.append("accuracy", loc.acc);
+
+                fileOvertime.append("user", user);
+                fileOvertime.append("otDate", otDate);
+                fileOvertime.append("otType", otType);
+                fileOvertime.append("fromTime", fromTime);
+                fileOvertime.append("toTime", toTime);
+                fileOvertime.append("purpose", purpose);
+
                 if (result.isConfirmed) {
                     $.ajax({
                         type: "POST",
                         url: "../backend/admin/fileOT.php",
-                        data: $(this).serialize(),
-                        cache: false,
+                        data: fileOvertime,
+                        contentType: false,
+                        processData: false,
                         success: function (res) {
                             const data = JSON.parse(res);
                             var message = data.em

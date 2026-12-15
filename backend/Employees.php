@@ -25,6 +25,7 @@
         private $notificationRead = "tbl_notification_reads";
         private $salaryAdj = "tbl_salaryadj";
         private $auditTrail = 'tbl_audittrail';
+        private $employeeAudit = 'tbl_auditTrailEmployee';
         private $dbConnect = false;
         private $disputes = "tbl_disputes";
         private $updateEmpInfo = "tbl_updateempinfo";
@@ -159,7 +160,7 @@
                 INNER JOIN ".$this->shifts." AS shifts
                 ON employees.shiftID = shifts.shiftID
                 WHERE employees.departmentID = 1
-                AND designationID IN (1,2,3,14)
+                AND designationID IN (1,2,3,14,30)
                 AND teamID  = '$teamID'
                 AND employees.e_status = 'Active'
                 ORDER BY lastName";
@@ -212,6 +213,9 @@
                     COALESCE(attendance.lateMins, '-') AS lateMins, 
                     COALESCE(attendance.undertimeMins, '-') AS undertimeMins, 
                     COALESCE(DATE_FORMAT(attendance.attendanceTime, '%h:%i %p'), '-') AS attendanceTime,
+                    COALESCE(DATE_FORMAT(attendance.attendanceTime, '%h:%i %p'), '-') AS attendanceTime,
+                    attendance.latitude,
+                    attendance.longitude,
                     weekoff.wo_mon,
                     weekoff.wo_tue,
                     weekoff.wo_wed,
@@ -271,7 +275,7 @@
                 SELECT requestID, dateFiled, otDate, otType,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -286,7 +290,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -315,7 +319,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -331,7 +335,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -348,7 +352,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -367,7 +371,7 @@
                 CONCAT(firstName , ' ', lastName) AS employeeName,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime,
-                remarks, status
+                remarks, status, reason
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
@@ -376,23 +380,32 @@
                 INNER JOIN ".$this->operationsTeam." AS operationsTeam
                 ON employees.teamID = operationsTeam.operationsTeamID
                 WHERE employees.departmentID = 1 
-                AND employees.designationID IN (1,2,3,14)
+                AND employees.designationID IN (1,2,3,14,30)
                 AND teamID = '$teamID'
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
             return $request;
         }
 
-        public function approveFiledOT($requestID, $isPaid) {
+        public function approveFiledOT($requestID, $isPaid, $remarks, $reviewedBy) {
             $request = "
-                UPDATE ".$this->filedOT." SET status = 1, isPaid = $isPaid
+                UPDATE ".$this->filedOT." SET 
+                status = 1, 
+                isPaid = $isPaid, 
+                reviewedBy = '$reviewedBy',
+                reviewedAt = CURRENT_TIMESTAMP,
+                remarks = '$remarks'
                 WHERE requestID = '$requestID'";
             return $request;
         }
 
-        public function disapproveFiledOT($requestID) {
+        public function disapproveFiledOT($requestID, $remarks, $reviewedBy) {
             $request = "
-                UPDATE ".$this->filedOT." SET status = 0
+                UPDATE ".$this->filedOT." SET 
+                status = 0, 
+                reviewedBy = '$reviewedBy',
+                reviewedAt = CURRENT_TIMESTAMP,
+                remarks = '$remarks'
                 WHERE requestID = '$requestID'";
             return $request;
         }
@@ -541,7 +554,7 @@
                 INNER JOIN ".$this->shift." AS shift_2
                 ON shift_2.shiftID = changeShift.requestedShift
                 WHERE employees.departmentID = 1 
-                AND employees.designationID IN (1,2,3,14)
+                AND employees.designationID IN (1,2,3,14,30)
                 AND teamID = '$teamID'
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
@@ -633,7 +646,7 @@
                 INNER JOIN ".$this->leaveType." AS leaveType
                 ON leaveType.leaveTypeID = leaves.leaveTypeID
                 WHERE employees.departmentID = 1
-                AND employees.designationID IN (1,2,3,14)
+                AND employees.designationID IN (1,2,3,14,30)
                 AND teamID = '$teamID'
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
@@ -688,7 +701,7 @@
                 INNER JOIN ".$this->operationsTeam." AS operationsTeam
                 ON employees.teamID = operationsTeam.operationsTeamID
                 WHERE employees.departmentID = 1 
-                AND employees.designationID IN (1,2,3,14)
+                AND employees.designationID IN (1,2,3,14,30)
                 AND teamID = '$teamID'
                 AND e_status = 'Active'";
             return $cashAdvance;
@@ -726,6 +739,7 @@
                 SELECT * FROM {$this->notifications} AS notification
                 INNER JOIN {$this->employees} AS employee
                 ON notification.created_by = employee.id
+                WHERE target_empID IS NULL
                 ";
             return $notifications;
         }
@@ -761,21 +775,183 @@
             return $employees;
         }
  
-        public function addNotification($title, $photoPath, $createdBy) {
-            $addNotification = "
-                INSERT INTO {$this->notifications} (title, photo_path, created_by, created_at)
-                VALUES ('{$title}', '{$photoPath}', '{$createdBy}', CURRENT_TIMESTAMP)";
-            return $addNotification;
+        public function addNotification($conn, $title, $photoPath, $createdBy) {
+            $stmt = $conn->prepare("
+                INSERT INTO tbl_notifications (title, photo_path, created_by, created_at)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "ssi", 
+                $title,
+                $photoPath,
+                $createdBy
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->insert_id;
         }
 
-        public function viewLastNotificationAdded() {
-            $notification = "
-                SELECT * FROM {$this->notifications}
-                ORDER BY notificationID DESC
-                LIMIT 1";
-            return $notification;
+        public function saveNotificationImage($file, $uploadDir) {
+            $maxSize = 5 * 1024 * 1024; // 5MB
+            $maxWidth = 3000;
+            $maxHeight = 3000;
+
+            if (!isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
+                throw new Exception("Image upload failed: " . $file['error']);
+            }
+
+            if ($file['size'] <= 0 || $file['size'] > $maxSize) {
+                throw new Exception("Invalid image size: " . $file['size']);
+            }
+
+            if (!is_uploaded_file($file['tmp_name'])) {
+                throw new Exception("Invalid uploaded file.");
+            }
+
+            // INSPECT ACTUAL FILE CONTENTS
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file($file['tmp_name']);
+
+            $allowedMime = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png'
+            ];
+
+            if (!in_array($mime, array_keys($allowedMime))) {
+                throw new Exception("Only JPEG and PNG images are allowed");
+            }
+
+            // VERIFY IMAGE STRUCTURE
+            $imageInfo = getimagesize($file['tmp_name']);
+
+            if ($imageInfo === false) {
+                throw new Exception("Uploaded file is not a valid image.");
+            }
+
+            $width = $imageInfo[0];
+            $height = $imageInfo[1];
+
+            if ($width <= 0 || $height <= 0 || $width > $maxWidth || $height > $maxHeight) {
+                throw new Exception("Invalid image dimensions: {$width}x{$height}");
+            }
+
+            // DECODE THE IMAGE
+            $image = imagecreatefromstring(file_get_contents($file['tmp_name']));
+
+            if ($image === false) {
+                throw new Exception("Unable to process image.");
+            }
+
+            // CREATE THE UPLOAD DIRECTORY IF NECESSARY
+            if (!is_dir($uploadDir)) {
+                if (!mkdir($uploadDir, 0750, true)) {
+                    imagedestroy($image);
+                    throw new Exception("Unable to create upload directory.");
+                }
+            }
+
+            // NEVER USE THE SUBMITTED TITLE OR ORIGINAL FILENAME
+            $newFileName = bin2hex(random_bytes(16)) . '.png';
+            $destination = rtrim($uploadDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $newFileName;
+
+            // SAVE A NEWLY ENCODED PNG
+            $saved = imagepng($image, $destination, 6);
+
+            imagedestroy($image);
+
+            if (!$saved) {
+                throw new Exception("Failed to save the image.");
+            }
+
+            return $newFileName;
         }
 
+            public function saveProfileImage($file, $uploadDir, $employeeID) {
+                $maxSize   = 5 * 1024 * 1024; // 5MB
+                $maxWidth  = 3000;
+                $maxHeight = 3000;
+
+                if (!isset($file['error']) || is_array($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
+                    $code = (isset($file['error']) && !is_array($file['error'])) ? $file['error'] : 'invalid';
+                    error_log("saveProfileImage upload error code: " . $code);
+                    throw new Exception("Image upload failed.");
+                }
+
+                if ($file['size'] <= 0 || $file['size'] > $maxSize) {
+                    throw new Exception("Image must be 5 MB or smaller.");
+                }
+
+                if (!is_uploaded_file($file['tmp_name'])) {
+                    throw new Exception("Invalid uploaded file.");
+                }
+
+                // INSPECT ACTUAL FILE CONTENTS, NOT THE CLIENT-SENT TYPE
+                $finfo = new finfo(FILEINFO_MIME_TYPE);
+                $mime  = $finfo->file($file['tmp_name']);
+
+                if (!in_array($mime, ['image/jpeg', 'image/png'], true)) {
+                    throw new Exception("Only JPEG and PNG images are allowed.");
+                }
+
+                // VERIFY IMAGE STRUCTURE
+                $imageInfo = getimagesize($file['tmp_name']);
+                if ($imageInfo === false) {
+                    throw new Exception("Uploaded file is not a valid image.");
+                }
+
+                $width  = $imageInfo[0];
+                $height = $imageInfo[1];
+                if ($width <= 0 || $height <= 0 || $width > $maxWidth || $height > $maxHeight) {
+                    throw new Exception("Image dimensions are too large.");
+                }
+
+                // DECODE USING THE VALIDATED TYPE
+                $image = ($mime === 'image/png')
+                    ? @imagecreatefrompng($file['tmp_name'])
+                    : @imagecreatefromjpeg($file['tmp_name']);
+
+                if ($image === false) {
+                    throw new Exception("Unable to process image.");
+                }
+
+                imagealphablending($image, false);
+                imagesavealpha($image, true);
+
+                // SAFE FILENAME: LETTERS AND NUMBERS ONLY
+                $safeID = preg_replace('/[^A-Za-z0-9]/', '', (string)$employeeID);
+                if ($safeID === '') {
+                    imagedestroy($image);
+                    throw new Exception("Invalid employee ID.");
+                }
+                $newFileName = $safeID . '.png';
+
+                if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+                    imagedestroy($image);
+                    throw new Exception("Unable to create upload directory.");
+                }
+
+                $destination = rtrim($uploadDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $newFileName;
+
+                // SAVE A NEWLY ENCODED PNG (strips embedded code and metadata)
+                $saved = imagepng($image, $destination, 6);
+                imagedestroy($image);
+
+                if (!$saved) {
+                    if (is_file($destination)) unlink($destination);
+                    throw new Exception("Failed to save the image.");
+                }
+
+                return $newFileName;
+            }
+        
         public function getNotificationInfo($notificationID) {
             $notification = "
                 SELECT * FROM {$this->notifications} AS notification
@@ -785,20 +961,48 @@
             return $notification;
         }
 
-        public function updateNotification ($notificationID, $title, $photoPath) {
-            $notification = "
-                UPDATE {$this->notifications} SET
-                title = '$title', 
-                photo_path = '$photoPath'
-                WHERE notificationID = '$notificationID'";
-            return $notification;
+        public function updateNotification ($conn, $notificationID, $title, $photoPath) {
+            $stmt = $conn->prepare("
+                UPDATE {$this->notifications} 
+                SET title = ?, photo_path = ?, updated_at = CURRENT_TIMESTAMP
+                WHERE notificationID = ?
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "ssi", 
+                $title,
+                $photoPath,
+                $notificationID
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->affected_rows;
         }
 
-        public function deleteNotification ($notificationID) {
-            $notification = "
+        public function deleteNotification ($conn, $notificationID) {
+            $stmt = $conn->prepare("
                 DELETE FROM {$this->notifications} 
-                WHERE notificationID = '$notificationID'";
-            return $notification;
+                WHERE notificationID = ?
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param("i", $notificationID);
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->affected_rows;
         }
 
         public function viewPersonnel() {
@@ -873,6 +1077,24 @@
             return $inactivePersonnel;
         }
 
+        public function viewWorkforce() {
+            $allPersonnel = "
+                SELECT * FROM ".$this->employees." AS employees
+                INNER JOIN ".$this->users." AS users
+                ON employees.id = users.empID
+                WHERE users.status = 'Active' AND designationID = 30";
+            return $allPersonnel;
+        }
+
+        public function viewInactiveWorkforce() {
+            $inactivePersonnel = "
+                SELECT * FROM ".$this->employees." AS employees
+                INNER JOIN ".$this->users." AS users
+                ON employees.id = users.empID
+                WHERE users.status = 'Inactive' AND designationID = 30";
+            return $inactivePersonnel;
+        }
+
         public function viewTLMan() {
             $allTLQA = "
                 SELECT * FROM ".$this->employees." AS employees
@@ -914,7 +1136,7 @@
                 SELECT * FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->users." AS users
                 ON employees.id = users.empID
-                WHERE users.status = 'Active' AND designationID IN (7,9,15,18)";
+                WHERE users.status = 'Active' AND designationID IN (7,18,31,32,33)";
             return $allHR;
         }
 
@@ -923,8 +1145,26 @@
                 SELECT * FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->users." AS users
                 ON employees.id = users.empID
-                WHERE users.status = 'Inactive' AND designationID IN (7,9,15,18)";
+                WHERE users.status = 'Inactive' AND designationID IN (7,18,31,32,33)";
             return $inactiveHR;
+        }
+
+        public function viewAdmin() {
+            $allAdmin = "
+                SELECT * FROM ".$this->employees." AS employees
+                INNER JOIN ".$this->users." AS users
+                ON employees.id = users.empID
+                WHERE users.status = 'Active' AND designationID IN (9,34,35)";
+            return $allAdmin;
+        }
+
+        public function viewInactiveAdmin() {
+            $inactiveAdmin = "
+                SELECT * FROM ".$this->employees." AS employees
+                INNER JOIN ".$this->users." AS users
+                ON employees.id = users.empID
+                WHERE users.status = 'Inactive' AND designationID IN (9,34,35)";
+            return $inactiveAdmin;
         }
 
         public function viewFinance() {
@@ -932,7 +1172,7 @@
                 SELECT * FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->users." AS users
                 ON employees.id = users.empID
-                WHERE users.status = 'Active' AND designationID = 8";
+                WHERE users.status = 'Active' AND designationID IN (8,36,37)";
             return $allFinance;
         }
 
@@ -941,7 +1181,7 @@
                 SELECT * FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->users." AS users
                 ON employees.id = users.empID
-                WHERE users.status = 'Inactive' AND designationID = 8";
+                WHERE users.status = 'Inactive' AND designationID IN (8,36,37)";
             return $inactiveFinance;
         }
 
@@ -950,7 +1190,7 @@
                 SELECT * FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->users." AS users
                 ON employees.id = users.empID
-                WHERE users.status = 'Active' AND designationID = 20";
+                WHERE users.status = 'Active' AND designationID IN (20,25)";
             return $allFinance;
         }
 
@@ -959,7 +1199,7 @@
                 SELECT * FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->users." AS users
                 ON employees.id = users.empID
-                WHERE users.status = 'Inactive' AND designationID = 20";
+                WHERE users.status = 'Inactive' AND designationID IN (20,25)";
             return $inactiveFinance;
         }
 
@@ -968,7 +1208,7 @@
                 SELECT * FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->users." AS users
                 ON employees.id = users.empID
-                WHERE users.status = 'Active' AND designationID IN (21,22,23)";
+                WHERE users.status = 'Active' AND designationID IN (21,22,38,39)";
             return $allFinance;
         }
 
@@ -977,7 +1217,7 @@
                 SELECT * FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->users." AS users
                 ON employees.id = users.empID
-                WHERE users.status = 'Inactive' AND designationID IN (21,22,23)";
+                WHERE users.status = 'Inactive' AND designationID IN (21,22,38,39)";
             return $inactiveFinance;
         }
 
@@ -1127,52 +1367,161 @@
             return $checkEmployeeID;
         }
 
-        public function addNewEmployee_prob($lastName, $firstName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, 
+        public function addNewEmployee_prob($conn, $lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, 
             $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID,
             $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired) {
-            $addEmployee = "
-                INSERT INTO ".$this->employees." (lastName, firstName, gender, civilStatus, address, dateOfBirth, placeOfBirth, 
-                sss, pagIbig, philhealth, tin, emailAddress, employeeID, mobileNumber, departmentID, designationID, shiftID, teamID, basicPay, dailyRate, hourlyRate, availableVL, availableSL, employmentStatus, dateHired, e_status)
-                VALUES ('".$lastName."', '".$firstName."', '".$gender."', '".$civilStatus."', '".$address."', '".$dateOfBirth."', '".$placeOfBirth."',
-                '".$sss."', '".$pagIbig."', '".$philhealth."', '".$tin."', '".$emailAddress."', '".$employeeID."', '".$mobileNumber."', 
-                '".$departmentID."', '".$designationID."', '".$shiftID."', '".$teamID."', '".$basicPay."', '".$dailyRate."', '".$hourlyRate."', '".$vacationLeaves."', '".$sickLeaves."', '".$employmentStatus."', '".$dateHired."', 'Active')";
-            return $addEmployee;
+            $teamIDValue = ($teamID === NULL || $teamID === '') ? "NULL" : "'" . (int)$teamID . "'";
+            $e_status = "Active";
+            // $addEmployee = "
+            //     INSERT INTO ".$this->employees." (lastName, firstName, middleName, gender, civilStatus, address, dateOfBirth, placeOfBirth, 
+            //     sss, pagIbig, philhealth, tin, emailAddress, employeeID, mobileNumber, departmentID, designationID, shiftID, teamID, basicPay, dailyRate, hourlyRate, availableVL, availableSL, employmentStatus, dateHired, e_status)
+            //     VALUES ('".$lastName."', '".$firstName."', '".$middleName."', '".$gender."', '".$civilStatus."', '".$address."', '".$dateOfBirth."', '".$placeOfBirth."',
+            //     '".$sss."', '".$pagIbig."', '".$philhealth."', '".$tin."', '".$emailAddress."', '".$employeeID."', '".$mobileNumber."', 
+            //     '".$departmentID."', '".$designationID."', '".$shiftID."', ".$teamIDValue.", '".$basicPay."', '".$dailyRate."', '".$hourlyRate."', '".$vacationLeaves."', '".$sickLeaves."', '".$employmentStatus."', '".$dateHired."', 'Active')";
+
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->employees."
+                (
+                    lastName, firstName, middleName, gender, 
+                    civilStatus, address, dateOfBirth, placeOfBirth, 
+                    sss, pagIbig, philhealth, tin, emailAddress, 
+                    employeeID, mobileNumber, departmentID, designationID, 
+                    shiftID, teamID, basicPay, dailyRate, hourlyRate, 
+                    availableVL, availableSL, employmentStatus, dateHired, e_status
+                )
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ");
+
+                if (!$stmt) {
+                    throw new Exception("Failed to prepare statement: " . $conn->error);
+                }
+
+                $stmt->bind_param(
+                    "sssssssssssssssiiiidddiisss",
+                    $lastName, $firstName, $middleName, $gender,
+                    $civilStatus, $address, $dateOfBirth, $placeOfBirth,
+                    $sss, $pagIbig, $philhealth, $tin, $emailAddress,
+                    $employeeID, $mobileNumber, $departmentID, $designationID, 
+                    $shiftID, $teamIDValue, $basicPay, $dailyRate, $hourlyRate,
+                    $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired, $e_status
+                );
+
+                if (!$stmt->execute()) {
+                    throw new Exception("Failed to execute statement: " . $stmt->error);
+                }
+
+            return $stmt->insert_id;
         }
 
-        public function addNewEmployee_reg($lastName, $firstName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, 
+        public function addNewEmployee_reg($conn, $lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, 
             $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID,
             $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired, $dateRegularized) {
-            $addEmployee = "
-                INSERT INTO ".$this->employees." (lastName, firstName, gender, civilStatus, address, dateOfBirth, placeOfBirth, 
-                sss, pagIbig, philhealth, tin, emailAddress, employeeID, mobileNumber, departmentID, designationID, shiftID, teamID, basicPay, dailyRate, hourlyRate, availableVL, availableSL, employmentStatus, dateHired, dateRegularized, e_status)
-                VALUES ('".$lastName."', '".$firstName."', '".$gender."', '".$civilStatus."', '".$address."', '".$dateOfBirth."', '".$placeOfBirth."',
-                '".$sss."', '".$pagIbig."', '".$philhealth."', '".$tin."', '".$emailAddress."', '".$employeeID."', '".$mobileNumber."', 
-                '".$departmentID."', '".$designationID."', '".$shiftID."', '".$teamID."', '".$basicPay."', '".$dailyRate."', '".$hourlyRate."', '".$vacationLeaves."', '".$sickLeaves."', '".$employmentStatus."', '".$dateHired."', '".$dateRegularized."', 'Active')";
-            return $addEmployee;
+            $teamIDValue = ($teamID === NULL || $teamID === '') ? "NULL" : "'" . (int)$teamID . "'";
+            $e_status = "Active";
+            // $addEmployee = "
+            //     INSERT INTO ".$this->employees." (lastName, firstName, middleName, gender, civilStatus, address, dateOfBirth, placeOfBirth, 
+            //     sss, pagIbig, philhealth, tin, emailAddress, employeeID, mobileNumber, departmentID, designationID, shiftID, teamID, basicPay, dailyRate, hourlyRate, availableVL, availableSL, employmentStatus, dateHired, dateRegularized, e_status)
+            //     VALUES ('".$lastName."', '".$firstName."', '".$middleName."', '".$gender."', '".$civilStatus."', '".$address."', '".$dateOfBirth."', '".$placeOfBirth."',
+            //     '".$sss."', '".$pagIbig."', '".$philhealth."', '".$tin."', '".$emailAddress."', '".$employeeID."', '".$mobileNumber."', 
+            //     '".$departmentID."', '".$designationID."', '".$shiftID."', ".$teamIDValue.", '".$basicPay."', '".$dailyRate."', '".$hourlyRate."', '".$vacationLeaves."', '".$sickLeaves."', '".$employmentStatus."', '".$dateHired."', '".$dateRegularized."', 'Active')";
+
+            $stmt = $conn->prepare("
+                INSERT INTO " . $this->employees . "
+                (
+                    lastName, firstName, middleName, gender,
+                    civilStatus, address, dateOfBirth, placeOfBirth,
+                    sss, pagIbig, philhealth, tin, emailAddress, employeeID,
+                    mobileNumber, departmentID, designationID, shiftID, teamID,
+                    basicPay, dailyRate, hourlyRate, availableVL, availableSL,
+                    employmentStatus, dateHired, dateRegularized, e_status
+                )
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ");
+
+                if (!$stmt) {
+                    throw new Exception("Failed to prepare statement: " . $conn->error);
+                }
+
+                $stmt->bind_param(
+                    "sssssssssssssssiiiidddiissss",
+                    $lastName, $firstName, $middleName, $gender,
+                    $civilStatus, $address, $dateOfBirth, $placeOfBirth,
+                    $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID,
+                    $mobileNumber, $departmentID, $designationID, $shiftID, $teamIDValue,
+                    $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves,
+                    $employmentStatus, $dateHired, $dateRegularized, $e_status
+                );
+
+                if (!$stmt->execute()) {
+                    throw new Exception("Failed to execute statement: " . $stmt->error);
+                }
+
+            return $stmt->insert_id;
         }
 
-        public function viewLastEmployee() {
-            $lastEmployee = "
-                SELECT id FROM ".$this->employees." 
-                ORDER BY id DESC LIMIT 1";
-            return $lastEmployee;
+        public function addEmployeeRequirements($conn, $employeeID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney) {
+            // $addRequirement = "
+            //     INSERT INTO ".$this->requirements." (empID, req_sss, req_pagIbig, req_philhealth, req_tin, req_nbi, req_medicalExam, req_2x2pic, req_vaccineCard, req_psa, req_validID, req_helloMoney)
+            //     VALUES ('".$employeeID."', '".$req_sss."', '".$req_pagIbig."', '".$req_philhealth."', '".$req_tin."', '".$req_nbi."', '".$req_medicalExam."', '".$req_2x2pic."', '".$req_vaccineCard."', '".$req_psa."', '".$req_validID."', '".$req_helloMoney."')";
+
+            $stmt = $conn->prepare("
+            INSERT INTO ".$this->requirements."
+            (
+                empID, req_sss, req_pagIbig, req_philhealth, 
+                req_tin, req_nbi, req_medicalExam, req_2x2pic, 
+                req_vaccineCard, req_psa, req_validID, req_helloMoney
+            )
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "iiiiiiiiiiii",
+                $employeeID, $req_sss, $req_pagIbig, $req_philhealth, 
+                $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, 
+                $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+            return true;
         }
 
-        public function addEmployeeRequirements($employeeID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney) {
-            $addRequirement = "
-                INSERT INTO ".$this->requirements." (empID, req_sss, req_pagIbig, req_philhealth, req_tin, req_nbi, req_medicalExam, req_2x2pic, req_vaccineCard, req_psa, req_validID, req_helloMoney)
-                VALUES ('".$employeeID."', '".$req_sss."', '".$req_pagIbig."', '".$req_philhealth."', '".$req_tin."', '".$req_nbi."', '".$req_medicalExam."', '".$req_2x2pic."', '".$req_vaccineCard."', '".$req_psa."', '".$req_validID."', '".$req_helloMoney."')";
-            return $addRequirement;
+        public function addEmployeeWeekOff($conn, $employeeID, $wo_mon, $wo_tue, $wo_wed, $wo_thu, $wo_fri, $wo_sat, $wo_sun) {
+            // $addWeekOff = "
+            //     INSERT INTO ".$this->weekOff." (empID, wo_mon, wo_tue, wo_wed, wo_thu, wo_fri, wo_sat, wo_sun)
+            //     VALUES ('".$employeeID."', '".$wo_mon."', '".$wo_tue."', '".$wo_wed."', '".$wo_thu."', '".$wo_fri."', '".$wo_sat."', '".$wo_sun."')";
+
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->weekOff."
+                (
+                    empID, wo_mon, wo_tue, wo_wed, 
+                    wo_thu, wo_fri, wo_sat, wo_sun
+                )
+                    VALUES (?,?,?,?,?,?,?,?)
+                ");
+
+                if (!$stmt) {
+                    throw new Exception("Failed to prepare statement: " . $conn->error);
+                }
+
+                $stmt->bind_param(
+                    "iiiiiiii",
+                    $employeeID, $wo_mon, $wo_tue, $wo_wed, 
+                    $wo_thu, $wo_fri, $wo_sat, $wo_sun, 
+                );
+
+                if (!$stmt->execute()) {
+                    throw new Exception("Failed to execute statement: " . $stmt->error);
+                }
+            return true;
         }
 
-        public function addEmployeeWeekOff($employeeID, $wo_mon, $wo_tue, $wo_wed, $wo_thu, $wo_fri, $wo_sat, $wo_sun) {
-            $addWeekOff = "
-                INSERT INTO ".$this->weekOff." (empID, wo_mon, wo_tue, wo_wed, wo_thu, wo_fri, wo_sat, wo_sun)
-                VALUES ('".$employeeID."', '".$wo_mon."', '".$wo_tue."', '".$wo_wed."', '".$wo_thu."', '".$wo_fri."', '".$wo_sat."', '".$wo_sun."')";
-            return $addWeekOff;
-        }
-
-        public function updateEmployeeInfo_reg($updateUserID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+        public function updateEmployeeInfo_reg($updateUserID, $updateLastName, $updateFirstName, $updateMiddleName, $updateGender, $updateCivilStatus, $updateAddress, 
             $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
             $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, 
             $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired, $updateDateRegularized) {
@@ -1183,6 +1532,7 @@
                 UPDATE ".$this->employees." AS employees 
                 SET lastName = '$updateLastName',
                 firstName = '$updateFirstName',
+                middleName = '$updateMiddleName',
                 gender = '$updateGender',
                 civilStatus = '$updateCivilStatus',
                 address = '$updateAddress',
@@ -1211,7 +1561,7 @@
             return $updateEmployee;
         }
 
-        public function updateEmployeeInfo_prob($updateUserID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+        public function updateEmployeeInfo_prob($updateUserID, $updateLastName, $updateFirstName, $updateMiddleName, $updateGender, $updateCivilStatus, $updateAddress, 
             $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
             $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, 
             $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired) {
@@ -1222,6 +1572,7 @@
                 UPDATE ".$this->employees." AS employees 
                 SET lastName = '$updateLastName',
                 firstName = '$updateFirstName',
+                middleName = '$updateMiddleName',
                 gender = '$updateGender',
                 civilStatus = '$updateCivilStatus',
                 address = '$updateAddress',
@@ -1283,16 +1634,18 @@
 
         public function getEmployeeInfo($id) {
             $employeeInfo = "
-                SELECT id, lastName, firstName, gender, civilStatus, address, dateOfBirth,
+                SELECT id, lastName, firstName, middleName, gender, civilStatus, address,
                 placeOfBirth, sss, pagIbig, philhealth, tin, emailAddress, employeeID, 
                 mobileNumber, departmentName, position, basicPay, dailyRate, hourlyRate,
                 availableVL, availableSL, req_sss, req_pagIbig, req_philhealth, req_tin, req_nbi,
                 req_medicalExam, req_2x2pic, req_vaccineCard, req_psa, req_validID, req_helloMoney,
-                employmentStatus, dateHired, dateRegularized, leavePoints, clearanceForm, resignationStatus,
-                wo_mon, wo_tue, wo_wed, wo_thu, 
-                wo_fri, wo_sat, wo_sun, renderedDays, teamName, operationsTeamID,
+                employmentStatus, dateRegularized, leavePoints, clearanceForm, resignationStatus,
+                wo_mon, wo_tue, wo_wed, wo_thu, wo_fri, wo_sat, wo_sun, 
+                renderedDays, teamName, operationsTeamID, teamName, dateOfBirth, dateHired,
                 DATE_FORMAT(shifts.startTime, '%h:%i %p') AS startTime, 
-                DATE_FORMAT(shifts.endTime, '%h:%i %p') AS endTime
+                DATE_FORMAT(shifts.endTime, '%h:%i %p') AS endTime,
+                DATE_FORMAT(dateOfBirth, '%b %e, %Y') AS birthDate, 
+                DATE_FORMAT(dateHired, '%b %e, %Y') AS hiredDate
                 FROM ".$this->employees." AS employees
                 INNER JOIN ".$this->shifts." AS shifts
                 ON shifts.shiftID = employees.shiftID
@@ -1328,17 +1681,21 @@
 
         public function getLeaveInfo($leaveID) {
             $request = "
-                SELECT requestID, employeeID, leaves.leaveTypeID,
-                leaveType, remarks, status, attachment, designationID,
-                CONCAT(firstName, ' ', lastName) AS employeeName, isPaid,
+                SELECT requestID, employees.employeeID, leaves.leaveTypeID,
+                leaveType, remarks, status, attachment, employees.designationID,
+                CONCAT(employees.firstName, ' ', employees.lastName) AS employeeName, isPaid,
                 DATE_FORMAT(dateFiled, '%M %d, %Y') AS dateFiled,
                 DATE_FORMAT(effectivityStartDate, '%M %d, %Y') AS effectivityStartDate,
-                DATE_FORMAT(effectivityEndDate, '%M %d, %Y') AS effectivityEndDate
+                DATE_FORMAT(effectivityEndDate, '%M %d, %Y') AS effectivityEndDate, 
+                reason, CONCAT(reviewer.firstName, ' ', reviewer.lastName) AS reviewedBy,
+                DATE_FORMAT(reviewedAt, '%b %d, %Y %h:%i %p') AS reviewedAt
                 FROM ".$this->leaves." AS leaves
                 INNER JOIN ".$this->employees." AS employees
                 ON leaves.empID = employees.id
                 INNER JOIN ".$this->leaveType." AS leaveType
                 ON leaveType.leaveTypeID = leaves.leaveTypeID
+                LEFT JOIN ".$this->employees." AS reviewer
+                ON reviewer.id = leaves.reviewedBy
                 WHERE requestID = '$leaveID'";
             return $request;
         }
@@ -1365,15 +1722,19 @@
 
         public function getOTInfo($otID) {
             $request = "
-                SELECT requestID, employeeID, remarks, status, otType, designationID,
+                SELECT requestID, employees.employeeID, remarks, status, otType, employees.designationID,
                 DATE_FORMAT(fromTime, '%h:%i %p') AS fromTime,
                 DATE_FORMAT(toTime, '%h:%i %p') AS toTime, isPaid,
-                CONCAT(firstName, ' ', lastName) AS employeeName,
+                CONCAT(employees.firstName, ' ', employees.lastName) AS employeeName,
                 DATE_FORMAT(dateFiled, '%M %d, %Y') AS dateFiled, 
-                DATE_FORMAT(otDate, '%M %d, %Y') AS otDate
+                DATE_FORMAT(otDate, '%M %d, %Y') AS otDate,
+                reason, CONCAT(reviewer.firstName, ' ', reviewer.lastName) AS reviewedBy,
+                DATE_FORMAT(reviewedAt, '%b %d, %Y %h:%i %p') AS reviewedAt
                 FROM ".$this->filedOT." AS filedOT
                 INNER JOIN ".$this->employees." AS employees
                 ON filedOT.empID = employees.id
+                LEFT JOIN ".$this->employees." AS reviewer
+                ON reviewer.id = filedOT.reviewedBy
                 WHERE requestID = '$otID'";
             return $request;
         }
@@ -1383,10 +1744,10 @@
             return $leaveType;
         }
 
-        public function fileOT($employeeID, $otDate, $otType, $fromTime, $toTime, $remarks) {
+        public function fileOT($employeeID, $otDate, $otType, $fromTime, $toTime, $reason) {
             $fileOT = "
-                INSERT INTO ".$this->filedOT." (empID, dateFiled, otDate, otType, fromTime, toTime, remarks)
-                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$otDate', '$otType', '$fromTime', '$toTime', '$remarks')";
+                INSERT INTO ".$this->filedOT." (empID, dateFiled, otDate, otType, fromTime, toTime, reason)
+                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$otDate', '$otType', '$fromTime', '$toTime', '$reason')";
             return $fileOT;
         }
 
@@ -1399,17 +1760,17 @@
             return $request;
         }
 
-        public function fileLeave($employeeID, $leaveTypeID, $effectivityStartDate, $effectivityEndDate, $remarks, $status) {
+        public function fileLeave($employeeID, $leaveTypeID, $effectivityStartDate, $effectivityEndDate, $reason, $status) {
             $fileLeave = "
-                INSERT INTO ".$this->leaves." (empID, dateFiled, leaveTypeID, effectivityStartDate, effectivityEndDate, remarks, status, attachment)
-                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$leaveTypeID', '$effectivityStartDate', '$effectivityEndDate', '$remarks', '$status', NULL)";
+                INSERT INTO ".$this->leaves." (empID, dateFiled, leaveTypeID, effectivityStartDate, effectivityEndDate, reason, status, attachment)
+                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$leaveTypeID', '$effectivityStartDate', '$effectivityEndDate', '$reason', '$status', NULL)";
             return $fileLeave;
         }
 
-        public function fileLeaveWithAttachment($employeeID, $leaveTypeID, $effectivityStartDate, $effectivityEndDate, $remarks, $status, $attachment) {
+        public function fileLeaveWithAttachment($employeeID, $leaveTypeID, $effectivityStartDate, $effectivityEndDate, $reason, $status, $attachment) {
             $fileLeave = "
-                INSERT INTO ".$this->leaves." (empID, dateFiled, leaveTypeID, effectivityStartDate, effectivityEndDate, remarks, status, attachment)
-                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$leaveTypeID', '$effectivityStartDate', '$effectivityEndDate', '$remarks', '$status', '$attachment')";
+                INSERT INTO ".$this->leaves." (empID, dateFiled, leaveTypeID, effectivityStartDate, effectivityEndDate, reason, status, attachment)
+                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$leaveTypeID', '$effectivityStartDate', '$effectivityEndDate', '$reason', '$status', '$attachment')";
             return $fileLeave;
         }
 
@@ -1452,16 +1813,25 @@
             return $request;
         }
 
-        public function approvePaidLeave($requestID) {
+        public function approvePaidLeave($requestID, $reviewedBy, $remarks) {
             $approveRequest = "
-                UPDATE ".$this->leaves." SET status = 'Approved', isPaid = 1
+                UPDATE ".$this->leaves." SET 
+                status = 'Approved', 
+                isPaid = 1, 
+                reviewedBy = '$reviewedBy',
+                reviewedAt = CURRENT_TIMESTAMP, 
+                remarks = '$remarks'
                 WHERE requestID = '$requestID'";
             return $approveRequest;
         }
 
-        public function approveUnpaidLeave($requestID) {
+        public function approveUnpaidLeave($requestID, $reviewedBy, $remarks) {
             $approveRequest = "
-                UPDATE ".$this->leaves." SET status = 'Approved'
+                UPDATE ".$this->leaves." SET 
+                status = 'Approved',
+                reviewedBy = '$reviewedBy', 
+                reviewedAt = CURRENT_TIMESTAMP,
+                remarks = '$remarks'
                 WHERE requestID = '$requestID'";
             return $approveRequest;
         }
@@ -1504,9 +1874,13 @@
             return $disapproveRequest;
         }
 
-        public function disapproveLeave($requestID) {
+        public function disapproveLeave($requestID, $reviewedBy, $remarks) {
             $disapproveRequest = "
-                UPDATE ".$this->leaves." SET status = 'Disapproved'
+                UPDATE ".$this->leaves." SET 
+                status = 'Disapproved',
+                reviewedBy = '$reviewedBy',
+                reviewedAt = CURRENT_TIMESTAMP,
+                remarks = '$remarks'
                 WHERE requestID = '$requestID'";
             return $disapproveRequest;
         }
@@ -1838,6 +2212,30 @@
             return $activeAgents;
         }
 
+        public function viewActiveWorkforce() {
+            $activeAgents = "
+                SELECT * FROM {$this->employees} AS employees
+                INNER JOIN {$this->department} AS department
+                ON employees.departmentID = department.departmentID
+                WHERE designationID != 12 AND 
+                department.departmentID = 1 AND 
+                designationID = 30 AND
+                employees.e_status = 'Active'";
+            return $activeAgents;
+        }
+
+        public function viewResignedWorkforce() {
+            $activeAgents = "
+                SELECT * FROM {$this->employees} AS employees
+                INNER JOIN {$this->department} AS department
+                ON employees.departmentID = department.departmentID
+                WHERE designationID != 12 AND 
+                department.departmentID = 1 AND 
+                designationID = 30 AND
+                employees.e_status = 'Inactive'";
+            return $activeAgents;
+        }
+
         public function viewActiveTLMan() {
             $activeAgents = "
                 SELECT * FROM {$this->employees} AS employees
@@ -1867,9 +2265,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 2 AND 
-                designationID IN (6,16,17) AND
+                employees.designationID IN (6,16,17) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -1879,9 +2279,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 2 AND 
-                designationID IN (6,16,17) AND
+                employees.designationID IN (6,16,17) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -1891,9 +2293,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 6 AND 
-                designationID = 20 AND
+                employees.designationID IN (20,25) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -1903,9 +2307,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 6 AND 
-                designationID = 20 AND
+                employees.designationID IN (20,25) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -1915,9 +2321,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 7 AND 
-                designationID IN (21,22,23) AND
+                employees.designationID IN (21,22,38,39) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -1927,9 +2335,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 7 AND 
-                designationID IN (21,22,23) AND
+                employees.designationID IN (21,22,38,39) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -1939,9 +2349,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 8 AND 
-                designationID = 24 AND
+                employees.designationID = 24 AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -1951,9 +2363,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 8 AND 
-                designationID = 24 AND
+                employees.designationID = 24 AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -1963,9 +2377,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 4 AND 
-                designationID IN (10,11,13,19) AND
+                employees.designationID IN (10,11,13,19) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -1975,9 +2391,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 4 AND 
-                designationID IN (10,11,13,19) AND
+                employees.designationID IN (10,11,13,19) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -1987,9 +2405,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID = 8 AND
+                employees.designationID IN (8,36,37) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -1999,9 +2419,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID = 8 AND
+                employees.designationID IN (8,36,37) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
@@ -2011,9 +2433,11 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID IN (7,9,15,18) AND
+                employees.designationID IN (7,18,31,32,33) AND
                 employees.e_status = 'Active'";
             return $activeAgents;
         }
@@ -2023,19 +2447,48 @@
                 SELECT * FROM {$this->employees} AS employees
                 INNER JOIN {$this->department} AS department
                 ON employees.departmentID = department.departmentID
-                WHERE designationID != 12 AND 
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
                 department.departmentID = 3 AND 
-                designationID IN (7,9,15,18) AND
+                employees.designationID IN (7,18,31,32,33) AND
                 employees.e_status = 'Inactive'";
             return $activeAgents;
         }
 
-        public function updateMarriedEmpInfo($id, $firstName, $lastName, $gender, $civilStatus, $mobileNumber, $address) {
+        public function viewActiveAdmin() {
+            $activeAgents = "
+                SELECT * FROM {$this->employees} AS employees
+                INNER JOIN {$this->department} AS department
+                ON employees.departmentID = department.departmentID
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
+                department.departmentID = 3 AND 
+                employees.designationID IN (9,34,35) AND
+                employees.e_status = 'Active'";
+            return $activeAgents;
+        }
+
+        public function viewResignedAdmin() {
+            $activeAgents = "
+                SELECT * FROM {$this->employees} AS employees
+                INNER JOIN {$this->department} AS department
+                ON employees.departmentID = department.departmentID
+                INNER JOIN {$this->designation} AS designation
+                ON employees.designationID = designation.designationID
+                WHERE employees.designationID != 12 AND 
+                department.departmentID = 3 AND 
+                employees.designationID IN (9,34,35) AND
+                employees.e_status = 'Inactive'";
+            return $activeAgents;
+        }
+
+        public function updateMarriedEmpInfo($id, $firstName, $lastName, $civilStatus, $mobileNumber, $address) {
             $updateEmpInfo = "
                 UPDATE ".$this->employees." SET 
                 firstName = '$firstName', 
                 lastName = '$lastName', 
-                gender = '$gender', 
                 civilStatus = '$civilStatus', 
                 mobileNumber = '$mobileNumber', 
                 address = '$address' 
@@ -2043,10 +2496,9 @@
             return $updateEmpInfo;
         }
 
-        public function updateEmpInfo($id, $gender, $civilStatus, $mobileNumber, $address) {
+        public function updateEmpInfo($id, $civilStatus, $mobileNumber, $address) {
             $updateEmpInfo = "
                 UPDATE ".$this->employees." SET 
-                gender = '$gender', 
                 civilStatus = '$civilStatus', 
                 mobileNumber = '$mobileNumber', 
                 address = '$address' 
@@ -2082,7 +2534,8 @@
         // NEW CODE
         public function viewAuditTrail() {
             $auditTrail = "
-                SELECT auditTrailID, date, employees.firstName, employees.lastName, module, action, affected_empID 
+                SELECT auditTrailID, date, employees.firstName, employees.lastName, 
+                module, action, affected_empID 
                 FROM ".$this->auditTrail ." AS auditTrail
                 INNER JOIN ".$this->employees." AS employees
                 ON auditTrail.empID = employees.id
@@ -2092,11 +2545,31 @@
 
         public function viewAuditTrailEmployee() {
             $auditTrail = "
-                SELECT auditTrailID, date, employees.firstName, employees.lastName, module, action, affected_empID 
+                SELECT auditTrailID, date, 
+                employees.firstName AS employeesFirstName, 
+                employees.lastName AS employeesLastName, 
+                affected.firstName AS affectedFirstName, 
+                affected.lastName AS affectedLastName,
+                module, action, affected_empID
                 FROM ".$this->auditTrail ." AS auditTrail
+                LEFT JOIN ".$this->employees." AS employees
+                ON auditTrail.empID = employees.id
+                LEFT JOIN ".$this->employees." AS affected
+                ON auditTrail.affected_empID = affected.id
+                WHERE module LIKE '%Employee%'
+                AND action NOT LIKE '%Inserted%'
+                ORDER BY auditTrail.auditTrailID DESC";
+            return $auditTrail;
+        }
+
+        public function viewAuditTrailBatchUpload() {
+            $auditTrail = "
+                SELECT auditTrailID, date, employees.firstName, 
+                employees.lastName, module, action
+                FROM ".$this->auditTrail." AS auditTrail
                 INNER JOIN ".$this->employees." AS employees
                 ON auditTrail.empID = employees.id
-                WHERE module LIKE '%Employee%'
+                WHERE action LIKE '%Batch Employee Upload%'
                 ORDER BY auditTrail.auditTrailID DESC";
             return $auditTrail;
         }
@@ -2186,7 +2659,7 @@
                 SELECT auditTrailID, date, employees.firstName, 
                 employees.lastName, module, action, affected_empID 
                 FROM ".$this->auditTrail." AS auditTrail
-                INNER JOIN ".$this->employees." AS employees
+                LEFT JOIN ".$this->employees." AS employees
                 ON auditTrail.empID = employees.id
                 WHERE module LIKE '%User%' AND action NOT LIKE '%Payslip%'
                 ORDER BY auditTrail.auditTrailID DESC";
@@ -2217,7 +2690,7 @@
             return $notification;
         }
 
-        public function viewAuditTrailPasswordReset() {
+        public function viewAuditTrailForgotPassword() {
             $passwordReset = "
                 SELECT auditTrailID, date, employees.firstName, 
                 employees.lastName, module, action 
@@ -2225,6 +2698,18 @@
                 INNER JOIN ".$this->employees." AS employees
                 ON auditTrail.empID = employees.id
                 WHERE action LIKE '%OTP%'
+                ORDER BY auditTrail.auditTrailID DESC";
+            return $passwordReset;
+        }
+
+        public function viewAuditTrailChangePassword() {
+            $passwordReset = "
+                SELECT auditTrailID, date, employees.firstName, 
+                employees.lastName, module, action 
+                FROM ".$this->auditTrail." AS auditTrail
+                INNER JOIN ".$this->employees." AS employees
+                ON auditTrail.empID = employees.id
+                WHERE action LIKE '%Changed Password%'
                 ORDER BY auditTrail.auditTrailID DESC";
             return $passwordReset;
         }
@@ -2241,10 +2726,17 @@
             return $passwordReset;
         }
         
-        public function auditTrail($empID, $module, $action, $affected_empID) {
+        public function auditTrail($empID, $module, $action, $affected_empID, $latitude, $longitude, $accuracy) {
             $auditTrail = "
-                INSERT INTO ".$this->auditTrail." (date, empID, module, action, affected_empID)
-                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$affected_empID')";
+                INSERT INTO ".$this->auditTrail." (date, empID, module, action, affected_empID, latitude, longitude, accuracy)
+                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$affected_empID', '$latitude', '$longitude', '$accuracy')";
+            return $auditTrail;
+        }
+        
+        public function auditTrailChangePassword($empID, $module, $action) {
+            $auditTrail = "
+                INSERT INTO ".$this->auditTrail." (date, empID, module, action)
+                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action')";
             return $auditTrail;
         }
 
@@ -2255,18 +2747,37 @@
             return $auditTrail;
         }
 
-        public function auditTrailPayroll($empID, $module, $action) {
+        public function auditTrailPayroll($empID, $module, $action, $latitude, $longitude, $accuracy) {
             $auditTrail = "
-                INSERT INTO ".$this->auditTrail." (date, empID, module, action)
-                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action')";
+                INSERT INTO ".$this->auditTrail." (date, empID, module, action, latitude, longitude, accuracy)
+                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$latitude', '$longitude', '$accuracy')";
             return $auditTrail;
         }
 
-        public function auditTrailMemo($empID, $module, $action, $notificationID) {
-            $auditTrail = "
-                INSERT INTO ".$this->auditTrail." (date, empID, module, action, notificationID)
-                VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action', '$notificationID')";
-            return $auditTrail;
+        public function auditTrailMemo($conn, $empID, $module, $action, $notificationID) {
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->auditTrail."
+                (date, empID, module, action, notificationID)
+                VALUES (CURRENT_TIMESTAMP, ?, ?, ?, ?)
+            ");
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "issi", 
+                $empID, 
+                $module, 
+                $action, 
+                $notificationID
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return true;
         }
 
         public function auditTrailPasswordReset($empID, $module, $action) {
@@ -2280,6 +2791,175 @@
             $auditTrail = "
                 INSERT INTO ".$this->auditTrail." (date, empID, module, action)
                 VALUES (CURRENT_TIMESTAMP, '$empID', '$module', '$action')";
+            return $auditTrail;
+        }
+
+        // ===================== EMPLOYEE AUDIT TRAIL DETAILS =====================
+        private function employeeAuditFields() {
+            return [
+                1  => ['Last Name',          'lastname',         'text'],
+                2  => ['First Name',         'firstname',        'text'],
+                3  => ['Middle Name',        'middlename',       'text'],
+                4  => ['Gender',             'gender',           'text'],
+                5  => ['Civil Status',       'civilstatus',      'text'],
+                6  => ['Address',            'address',          'text'],
+                7  => ['Date of Birth',      'dateofbirth',      'text'],
+                8  => ['Place of Birth',     'placeofbirth',     'text'],
+                9  => ['SSS',                'sss',              'text'],
+                10 => ['Pag-IBIG',           'pagibig',          'text'],
+                11 => ['PhilHealth',         'philhealth',       'text'],
+                12 => ['TIN',                'tin',              'text'],
+                13 => ['Email Address',      'emailaddress',     'text'],
+                14 => ['Employee ID',        'employeeid',       'text'],
+                15 => ['Mobile Number',      'mobilenumber',     'text'],
+                16 => ['Department',         'departmentid',     'dept'],
+                17 => ['Designation',        'designationid',    'desig'],
+                18 => ['Shift',              'shiftid',          'shift'],
+                19 => ['Team',               'teamid',           'team'],
+                20 => ['Basic Pay',          'basicpay',         'num'],
+                23 => ['Vacation Leaves',    'availablevl',      'num'],
+                24 => ['Sick Leaves',        'availablesl',      'num'],
+                25 => ['Employment Status',  'employmentstatus', 'text'],
+                26 => ['Date Hired',         'datehired',        'text'],
+                30 => ['Requirement: SSS',          'req_sss',         'req'],
+                31 => ['Requirement: Pag-IBIG',     'req_pagibig',     'req'],
+                32 => ['Requirement: PhilHealth',   'req_philhealth',  'req'],
+                33 => ['Requirement: TIN',          'req_tin',         'req'],
+                34 => ['Requirement: NBI',          'req_nbi',         'req'],
+                35 => ['Requirement: Medical Exam', 'req_medicalexam', 'req'],
+                36 => ['Requirement: 2x2 Picture',  'req_2x2pic',      'req'],
+                37 => ['Requirement: Vaccine Card', 'req_vaccinecard', 'req'],
+                38 => ['Requirement: PSA',          'req_psa',         'req'],
+                39 => ['Requirement: Valid ID',     'req_validid',     'req'],
+                40 => ['Requirement: HelloMoney',   'req_hellomoney',  'req'],
+                60 => ['Week Off: Monday',    'wo_mon', 'wo'],
+                61 => ['Week Off: Tuesday',   'wo_tue', 'wo'],
+                62 => ['Week Off: Wednesday', 'wo_wed', 'wo'],
+                63 => ['Week Off: Thursday',  'wo_thu', 'wo'],
+                64 => ['Week Off: Friday',    'wo_fri', 'wo'],
+                65 => ['Week Off: Saturday',  'wo_sat', 'wo'],
+                66 => ['Week Off: Sunday',    'wo_sun', 'wo'],
+            ];
+        }
+
+        // category => label (use this when displaying the audit trail)
+        public function employeeAuditLabels() {
+            $labels = [];
+            foreach ($this->employeeAuditFields() as $category => $f) {
+                $labels[$category] = $f[0];
+            }
+            return $labels;
+        }
+
+        // current values from employee + requirements + week-off tables, keys in lowercase
+        private function getEmployeeAuditSnapshot($conn, $id) {
+            $sources = [
+                [$this->employees,    'id'],
+                [$this->requirements, 'empID'],
+                [$this->weekOff,      'empID'],
+            ];
+            $snapshot = [];
+            foreach ($sources as $src) {
+                $stmt = $conn->prepare("SELECT * FROM {$src[0]} WHERE {$src[1]} = ?");
+                $stmt->bind_param('i', $id);
+                $stmt->execute();
+                $row = $stmt->get_result()->fetch_assoc() ?: [];
+                $snapshot = array_merge($snapshot, array_change_key_case($row, CASE_LOWER));
+            }
+            if (!isset($snapshot['pagibig']) && isset($snapshot['pagIbig'])) $snapshot['pagibig'] = $snapshot['pagIbig'];
+            return $snapshot;
+        }
+
+        // id => name lookup
+        private function auditLookup($conn, $sql, $idCol, $nameCol) {
+            $map = [];
+            $res = mysqli_query($conn, $sql);
+            while ($row = mysqli_fetch_assoc($res)) {
+                $map[$row[$idCol]] = $row[$nameCol];
+            }
+            return $map;
+        }
+
+        // returns ['category','old','new'] if changed, otherwise null
+        private function auditCompare($category, $oldRaw, $newRaw, $map = null, $numeric = false) {
+            $old = trim((string)($oldRaw ?? ''));
+            $new = trim((string)($newRaw ?? ''));
+
+            if ($numeric && is_numeric($old) && is_numeric($new)) {
+                if (abs((float)$old - (float)$new) < 0.00001) return null;   // 15000 vs 15000.00
+            } elseif ($old === $new) {
+                return null;
+            }
+
+            if ($map) {
+                $old = $map[$old] ?? $old;
+                $new = $map[$new] ?? $new;
+            }
+
+            return ['category' => $category, 'old' => mb_substr($old, 0, 255), 'new' => mb_substr($new, 0, 255)];
+        }
+
+        // compares the employee's current DB values against the new values. Call BEFORE updating
+        public function getEmployeeChanges($conn, $id, array $new) {
+            $old = $this->getEmployeeAuditSnapshot($conn, $id);
+
+            $maps = [
+                'dept'  => $this->auditLookup($conn, $this->viewDepartment(),     'departmentID',     'departmentName'),
+                'desig' => $this->auditLookup($conn, $this->viewDesignation(),    'designationID',    'position'),
+                'shift' => $this->auditLookup($conn, $this->viewAllShifts(),      'shiftID',          'shift'),
+                'team'  => $this->auditLookup($conn, $this->viewOperationsTeam(), 'operationsTeamID', 'teamName'),
+            ];
+
+            $changes = [];
+            foreach ($this->employeeAuditFields() as $category => $f) {
+                $key  = $f[1];
+                $type = $f[2];
+                if (!array_key_exists($key, $new)) continue;
+
+                if ($type === 'req' || $type === 'wo') {
+                    $o = empty($old[$key]) ? 0 : 1;
+                    $n = empty($new[$key]) ? 0 : 1;
+                    if ($o === $n) continue;
+                    $yes = ($type === 'req') ? 'Submitted'     : 'Week off';
+                    $no  = ($type === 'req') ? 'Not submitted' : 'Working day';
+                    $changes[] = ['category' => $category, 'old' => $o ? $yes : $no, 'new' => $n ? $yes : $no];
+                    continue;
+                }
+
+                if (!array_key_exists($key, $old)) {
+                    error_log("Employee audit: column '$key' not found");
+                    continue;
+                }
+
+                $c = $this->auditCompare($category, $old[$key], $new[$key], $maps[$type] ?? null, $type === 'num');
+                if ($c) $changes[] = $c;
+            }
+            return $changes;
+        }
+
+        // one row in tbl_auditTrailEmployee per changed field
+        public function logEmployeeChanges($conn, $auditTrailID, $editorID, $affectedID, array $changes) {
+            if (!$auditTrailID || !$changes) return;
+
+            $stmt = $conn->prepare("
+                INSERT INTO tbl_auditTrailEmployee (auditTrailID, empID, affected_empID, category, oldData, newData)
+                VALUES (?, ?, ?, ?, ?, ?)
+            ");
+            foreach ($changes as $c) {
+                $category = $c['category'];
+                $old = $c['old'];
+                $new = $c['new'];
+                $stmt->bind_param('iiisss', $auditTrailID, $editorID, $affectedID, $category, $old, $new);
+                $stmt->execute();
+            }
+        }
+
+        public function getEmployeeAuditTrail($auditTrailID) {
+            $auditTrail = "
+                SELECT * FROM " . $this->employeeAudit . " AS employeeAudit 
+                INNER JOIN " . $this->auditTrail . " AS auditTrail
+                ON auditTrail.auditTrailID = employeeAudit.auditTrailID
+                WHERE employeeAudit.auditTrailID = '$auditTrailID'";
             return $auditTrail;
         }
     }

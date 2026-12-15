@@ -3,9 +3,23 @@
     $conn = $database->dbConnect();
     session_start();
 
+    // LOCATION
+    $latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
     $updateID = $_POST['updateID'];
     $updateLastName = $_POST['updateLastName'];
     $updateFirstName = $_POST['updateFirstName'];
+    $updateMiddleName = $_POST['updateMiddleName'] == "" ? NULL : $_POST['updateMiddleName'];
     $updateGender = $_POST['updateGender'];
     $updateCivilStatus = $_POST['updateCivilStatus'];
     $updateAddress = $_POST['updateAddress'];
@@ -155,8 +169,17 @@
         $wo_sun = 0;
     }
 
+    $teamName = "";
     if (isset($_POST['updateTeamID']) && $_POST['updateTeamID'] !== '') {
-        $updateTeamID = (int) $_POST['updateTeamID'];
+        $updateTeamID = $_POST['updateTeamID'];
+        $teamName = $updateTeamID;
+        $teamQuery = mysqli_query($conn, $employees->viewOperationsTeam());
+        while ($teamDetails = mysqli_fetch_array($teamQuery)) {
+            if ($teamDetails['teamName'] == $updateTeamID)
+            {
+                $updateTeamID = $teamDetails['operationsTeamID'];
+            }
+        }
     } else {
         $updateTeamID = NULL;
     }
@@ -191,6 +214,10 @@
         }
     }
 
+    // QUERY TO GET OLD DATA
+    $oldDataQuery = mysqli_query($conn, $employees->getEmployeeInfo($updateID));
+    $oldData = mysqli_fetch_array($oldDataQuery);
+    // error_log(print_r($oldData, true));
 
     // UPDATE USER LEVEL
     if (($updateDepartmentID == 4 && $updateDesignationID == 11) || ($updateDepartmentID == 1 && $updateDesignationID == 4))
@@ -199,7 +226,7 @@
     }
     else if (($updateDepartmentID == 3 || $updateDepartmentID == 5) && ($updateDesignationID == 8 || $updateDesignationID == 9 || $updateDesignationID == 12 || $updateDesignationID == 18))
     {
-        $levelID = 3; // ADMIN LEVEL
+        $levelID = 3; // ADMIN LEVEL    
     }
     else if ($updateDepartmentID == 3 && $updateDesignationID == 7)
     {
@@ -222,6 +249,59 @@
     // CHECK EMPLOYEE ID 
     $checkEmployeeID = mysqli_query($conn, $employees->checkEmployeeID($updateEmployeeID));
 
+    $changes = [];
+
+    function formatDate($date) {
+        // Create a DateTime object from the string
+        $dateTime = new DateTime($date);
+    
+        // Format the date
+        return $dateTime->format('F j, Y');
+    }
+
+    // 'label' => [oldDataKey, newValue]  (adjust keys to your getEmployeeInfo() column names)
+    $fieldMap = [
+        'Last Name'         => ['lastName',        $updateLastName],
+        'First Name'        => ['firstName',       $updateFirstName],
+        'Middle Name'       => ['middleName',      $updateMiddleName],
+        'Gender'            => ['gender',          $updateGender],
+        'Civil Status'      => ['civilStatus',     $updateCivilStatus],
+        'Address'           => ['address',         $updateAddress],
+        'Date of Birth'     => ['birthDate',       formatDate($updateDateOfBirth)],
+        'Place of Birth'    => ['placeOfBirth',    $updatePlaceOfBirth],
+        'SSS'               => ['sss',             $updateSSS],
+        'Pag-IBIG'          => ['pagIbig',         $updatePagIbig],
+        'PhilHealth'        => ['philhealth',      $updatePhilhealth],
+        'TIN'               => ['tin',             $updateTIN],
+        'Email Address'     => ['emailAddress',    $updateEmailAddress],
+        'Employee ID'       => ['employeeID',      $updateEmployeeID],
+        'Mobile Number'     => ['mobileNumber',    $updateMobileNumber],
+        'Department'        => ['departmentID',    $updateDepartmentID],
+        'Designation'       => ['designationID',   $updateDesignationID],
+        'Shift'             => ['shiftID',         $updateShiftID],
+        'Team'              => ['teamName',        $teamName],
+        'Basic Pay'         => ['basicPay',        $updateBasicPay],
+        'Daily Rate'        => ['dailyRate',       $updateDailyRate],
+        'Hourly Rate'       => ['hourlyRate',      $updateHourlyRate],
+        'Vacation Leaves'   => ['vacationLeaves',  $updateVacationLeaves],
+        'Sick Leaves'       => ['sickLeaves',      $updateSickLeaves],
+        'Employment Status' => ['employmentStatus',$updateEmploymentStatus],
+        'Date Hired'        => ['hiredDate',       formatDate($updateDateHired)],
+    ];
+
+    foreach ($fieldMap as $label => [$oldKey, $newVal]) {
+        if (!array_key_exists($oldKey, $oldData)) continue; // unknown column, don't log
+
+        $oldVal = $oldData[$oldKey];
+        if ((string)$oldVal !== (string)$newVal) {
+            $changes[] = [
+                'category' => $label,
+                'old'      => (string)($oldVal ?? ''),
+                'new'      => (string)($newVal ?? ''),
+            ];
+        }
+    }
+
     // IF SAME EMAIL ADDRESS (OLD AND NEW)
     if ($updateEmailAddress == $oldEmailAddress) 
     {
@@ -235,7 +315,7 @@
                 $updateDateRegularized->modify('+6 months');
                 $updateDateRegularized = $updateDateRegularized->format('Y-m-d');
 
-                mysqli_query($conn, $employees->updateEmployeeInfo_reg($updateID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+                mysqli_query($conn, $employees->updateEmployeeInfo_reg($updateID, $updateLastName, $updateFirstName, $updateMiddleName, $updateGender, $updateCivilStatus, $updateAddress, 
                 $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
                 $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired, $updateDateRegularized));
 
@@ -243,12 +323,16 @@
                 $at_empID = $_SESSION['id'];
                 $at_module = "Admin - Employee List";
                 $at_action = "Updated Employee Information";
-                mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
+                if (!empty($changes)) {
+                    $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
+                }
             }
             else 
             {
                 // UPDATE PROBATIONARY EMPLOYEE
-                mysqli_query($conn, $employees->updateEmployeeInfo_prob($updateID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+                mysqli_query($conn, $employees->updateEmployeeInfo_prob($updateID, $updateLastName, $updateFirstName, $updateMiddleName, $updateGender, $updateCivilStatus, $updateAddress, 
                 $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
                 $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired));
             
@@ -256,7 +340,11 @@
                 $at_empID = $_SESSION['id'];
                 $at_module = "Admin - Employee List";
                 $at_action = "Updated Employee Information";
-                mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
+                if (!empty($changes)) {
+                    $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
+                }
             }
             
             mysqli_query($conn, $employees->updateEmployeeRequirements($updateID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney));
@@ -336,7 +424,7 @@
                     $updateDateRegularized->modify('+6 months');
                     $updateDateRegularized = $updateDateRegularized->format('Y-m-d');
 
-                    mysqli_query($conn, $employees->updateEmployeeInfo_reg($updateID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+                    mysqli_query($conn, $employees->updateEmployeeInfo_reg($updateID, $updateLastName, $updateFirstName, $updateMiddleName,  $updateGender, $updateCivilStatus, $updateAddress, 
                     $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
                     $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired, $updateDateRegularized));
 
@@ -344,11 +432,15 @@
                     $at_empID = $_SESSION['id'];
                     $at_module = "Admin - Employee List";
                     $at_action = "Updated Employee Information";
-                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
+                    if (!empty($changes)) {
+                        $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
+                    }
                 }
                 else 
                 {
-                    mysqli_query($conn, $employees->updateEmployeeInfo_prob($updateID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+                    mysqli_query($conn, $employees->updateEmployeeInfo_prob($updateID, $updateLastName, $updateFirstName, $updateMiddleName, $updateGender, $updateCivilStatus, $updateAddress, 
                     $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
                     $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired));
                 
@@ -356,7 +448,11 @@
                     $at_empID = $_SESSION['id'];
                     $at_module = "Admin - Employee List";
                     $at_action = "Updated Employee Information";
-                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
+                    if (!empty($changes)) {
+                        $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
+                    }
                 }
                 
                 mysqli_query($conn, $employees->updateEmployeeRequirements($updateID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney));
@@ -451,7 +547,7 @@
                     $updateDateRegularized->modify('+6 months');
                     $updateDateRegularized = $updateDateRegularized->format('Y-m-d');
 
-                    mysqli_query($conn, $employees->updateEmployeeInfo_reg($updateID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+                    mysqli_query($conn, $employees->updateEmployeeInfo_reg($updateID, $updateLastName, $updateFirstName, $updateMiddleName,  $updateGender, $updateCivilStatus, $updateAddress, 
                     $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
                     $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired, $updateDateRegularized));
 
@@ -459,12 +555,16 @@
                     $at_empID = $_SESSION['id'];
                     $at_module = "Admin - Employee List";
                     $at_action = "Updated Employee Information";
-                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
+                    if (!empty($changes)) {
+                        $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
+                    }
                 }
                 else 
                 {
                     // UPDATE PROBATIONARY EMPLOYEE
-                    mysqli_query($conn, $employees->updateEmployeeInfo_prob($updateID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+                    mysqli_query($conn, $employees->updateEmployeeInfo_prob($updateID, $updateLastName, $updateFirstName, $updateMiddleName, $updateGender, $updateCivilStatus, $updateAddress, 
                     $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
                     $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired));
                 
@@ -472,7 +572,11 @@
                     $at_empID = $_SESSION['id'];
                     $at_module = "Admin - Employee List";
                     $at_action = "Updated Employee Information";
-                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                    mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
+                    if (!empty($changes)) {
+                        $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
+                    }
                 }
                 
                 mysqli_query($conn, $employees->updateEmployeeRequirements($updateID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney));
@@ -543,7 +647,7 @@
                         $updateDateRegularized->modify('+6 months');
                         $updateDateRegularized = $updateDateRegularized->format('Y-m-d');
 
-                        mysqli_query($conn, $employees->updateEmployeeInfo_reg($updateID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+                        mysqli_query($conn, $employees->updateEmployeeInfo_reg($updateID, $updateLastName, $updateFirstName, $updateMiddleName,  $updateGender, $updateCivilStatus, $updateAddress, 
                         $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
                         $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired, $updateDateRegularized));
 
@@ -551,12 +655,16 @@
                         $at_empID = $_SESSION['id'];
                         $at_module = "Admin - Employee List";
                         $at_action = "Updated Employee Information";
-                        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
+                        if (!empty($changes)) {
+                            $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
+                        }
                     }
                     else 
                     {
                         // UPDATE PROBATIONARY EMPLOYEE
-                        mysqli_query($conn, $employees->updateEmployeeInfo_prob($updateID, $updateLastName, $updateFirstName, $updateGender, $updateCivilStatus, $updateAddress, 
+                        mysqli_query($conn, $employees->updateEmployeeInfo_prob($updateID, $updateLastName, $updateFirstName, $updateMiddleName, $updateGender, $updateCivilStatus, $updateAddress, 
                         $updateDateOfBirth, $updatePlaceOfBirth, $updateSSS, $updatePagIbig, $updatePhilhealth, $updateTIN, $updateEmailAddress, 
                         $updateEmployeeID, $updateMobileNumber, $updateDepartmentID, $updateDesignationID, $updateShiftID, $updateTeamID, $updateBasicPay, $updateDailyRate, $updateHourlyRate, $updateVacationLeaves, $updateSickLeaves, $updateEmploymentStatus, $updateDateHired));
                     
@@ -564,7 +672,11 @@
                         $at_empID = $_SESSION['id'];
                         $at_module = "Admin - Employee List";
                         $at_action = "Updated Employee Information";
-                        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID));
+                        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $updateID, $latitude, $longitude, $accuracy));
+
+                        if (!empty($changes)) {
+                            $employees->logEmployeeChanges($conn, mysqli_insert_id($conn), $at_empID, $updateID, $changes);
+                        }
                     }
                     
                     mysqli_query($conn, $employees->updateEmployeeRequirements($updateID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney));

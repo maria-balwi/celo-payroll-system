@@ -514,7 +514,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -531,7 +531,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -548,7 +548,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -566,7 +566,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -574,7 +574,7 @@
                 ON disputeAttendance.empID = employee.id
                 WHERE dispute.status = 'Pending' 
                 AND employee.departmentID = 1 
-                AND employee.designationID IN (1,2,3,14)
+                AND employee.designationID IN (1,2,3,14,30)
                 AND teamID = '$teamID'
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
@@ -586,7 +586,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -605,7 +605,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -622,7 +622,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -639,7 +639,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -657,7 +657,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -665,7 +665,7 @@
                 ON disputeAttendance.empID = employee.id
                 WHERE dispute.status = 'Approved' 
                 AND employee.departmentID = 1 
-                AND employee.designationID IN (1,2,3,14)
+                AND employee.designationID IN (1,2,3,14,30)
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
             return $attendanceDisputes;
@@ -676,7 +676,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -695,7 +695,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -712,7 +712,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -729,7 +729,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -747,7 +747,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -755,7 +755,7 @@
                 ON disputeAttendance.empID = employee.id
                 WHERE dispute.status = 'Disapproved' 
                 AND employee.departmentID = 1 
-                AND employee.designationID IN (1,2,3,14)
+                AND employee.designationID IN (1,2,3,14,30)
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
             return $attendanceDisputes;
@@ -766,7 +766,7 @@
                 SELECT disputeID, employeeID, firstName, lastName,
                 attendanceDate_timeIn, attendanceTime_timeIn,
                 attendanceDate_timeOut, attendanceTime_timeOut, 
-                remarks, dispute.status
+                reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
@@ -783,7 +783,7 @@
         public function pendingDisputesLeaves() {
             $leavesDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -800,7 +800,7 @@
         public function pendingDisputesLeavesUser($id) {
             $leavesDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -817,7 +817,7 @@
         public function pendingDisputesLeavesOpsManager() {
             $leavesDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -835,7 +835,7 @@
         public function pendingDisputesLeavesOpsTL() {
             $leavesDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -845,7 +845,7 @@
                 ON disputeLeaves.empID = employee.id
                 WHERE dispute.status = 'Pending' 
                 AND employee.departmentID = 1 
-                AND employee.designationID IN (1,2,3,14)
+                AND employee.designationID IN (1,2,3,14,30)
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
             return $leavesDisputes;
@@ -854,7 +854,7 @@
         public function pendingDisputesLeavesIT() {
             $leavesDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -873,7 +873,7 @@
         public function approvedDisputesLeaves() {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -890,7 +890,7 @@
         public function approvedDisputesLeavesUser($id) {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -907,7 +907,7 @@
         public function approvedDisputesLeavesOpsManager() {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -925,7 +925,7 @@
         public function approvedDisputesLeavesOpsTL() {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -935,7 +935,7 @@
                 ON disputeLeaves.empID = employee.id
                 WHERE dispute.status = 'Approved' 
                 AND employee.departmentID = 1 
-                AND employee.designationID IN (1,2,3,14)
+                AND employee.designationID IN (1,2,3,14,30)
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
             return $pendingDisputes;
@@ -944,7 +944,7 @@
         public function approvedDisputesLeavesIT() {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -963,7 +963,7 @@
         public function disapprovedDisputesLeaves() {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -980,7 +980,7 @@
         public function disapprovedDisputesLeavesUser($id) {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -997,7 +997,7 @@
         public function disapprovedDisputesLeavesOpsManager() {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -1015,7 +1015,7 @@
         public function disapprovedDisputesLeavesOpsTL() {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -1025,7 +1025,7 @@
                 ON disputeLeaves.empID = employee.id
                 WHERE dispute.status = 'Disapproved' 
                 AND employee.departmentID = 1 
-                AND employee.designationID IN (1,2,3,14)
+                AND employee.designationID IN (1,2,3,14,30)
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
             return $pendingDisputes;
@@ -1034,7 +1034,7 @@
         public function disapprovedDisputesLeavesIT() {
             $pendingDisputes = "
                 SELECT disputeID, disputeLeaves.dateFiled, firstName, lastName,
-                leaveType, startDate, endDate, remarks, dispute.status
+                leaveType, startDate, endDate, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
                 ON dispute.leaveID = disputeLeaves.leaveID
@@ -1053,7 +1053,7 @@
         public function pendingDisputesOvertime() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1068,7 +1068,7 @@
         public function pendingDisputesOvertimeUser($id) {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1083,7 +1083,7 @@
         public function pendingDisputesOvertimeOpsManager() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1099,7 +1099,7 @@
         public function pendingDisputesOvertimeOpsTL() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1107,7 +1107,7 @@
                 ON disputeOvertime.empID = employee.id
                 WHERE dispute.status = 'Pending' 
                 AND employee.departmentID = 1 
-                AND employee.designationID IN (1,2,3,14)
+                AND employee.designationID IN (1,2,3,14,30)
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
             return $overtimeDisputes;
@@ -1116,7 +1116,7 @@
         public function pendingDisputesOvertimeIT() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1133,7 +1133,7 @@
         public function approvedDisputesOvertime() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1148,7 +1148,7 @@
         public function approvedDisputesOvertimeUser($id) {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1163,7 +1163,7 @@
         public function approvedDisputesOvertimeOpsManager() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1179,7 +1179,7 @@
         public function approvedDisputesOvertimeOpsTL() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1187,7 +1187,7 @@
                 ON disputeOvertime.empID = employee.id
                 WHERE dispute.status = 'Approved' 
                 AND employee.departmentID = 1 
-                AND employee.designationID IN (1,2,3,14)
+                AND employee.designationID IN (1,2,3,14,30)
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
             return $overtimeDisputes;
@@ -1196,7 +1196,7 @@
         public function approvedDisputesOvertimeIT() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1213,7 +1213,7 @@
         public function disapprovedDisputesOvertime() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1228,7 +1228,7 @@
         public function disapprovedDisputesOvertimeUser($id) {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1243,7 +1243,7 @@
         public function disapprovedDisputesOvertimeOpsManager() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1259,7 +1259,7 @@
         public function disapprovedDisputesOvertimeOpsTL() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1267,7 +1267,7 @@
                 ON disputeOvertime.empID = employee.id
                 WHERE dispute.status = 'Disapproved' 
                 AND employee.departmentID = 1 
-                AND employee.designationID IN (1,2,3,14)
+                AND employee.designationID IN (1,2,3,14,30)
                 AND e_status = 'Active'
                 ORDER BY dateFiled DESC";
             return $overtimeDisputes;
@@ -1276,7 +1276,7 @@
         public function disapprovedDisputesOvertimeIT() {
             $overtimeDisputes = "
                 SELECT disputeID, disputeOvertime.dateFiled, firstName, lastName,
-                otDate, otType, remarks, dispute.status
+                otDate, otType, reason, dispute.status
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1335,24 +1335,24 @@
             return $lastID;
         }
 
-        public function addDispute_attendance($attendanceID, $remarks) {
+        public function addDispute_attendance($attendanceID, $reason) {
             $fileDisputeAttendance = "
-                INSERT INTO ".$this->disputes." (attendanceID, remarks, status)
-                VALUES ('$attendanceID', '$remarks', 'Pending')";
+                INSERT INTO ".$this->disputes." (attendanceID, reason, status)
+                VALUES ('$attendanceID', '$reason', 'Pending')";
             return $fileDisputeAttendance;
         }
 
-        public function addDispute_leave($leaveID, $remarks) {
+        public function addDispute_leave($leaveID, $reason) {
             $fileDisputeLeave = "
-                INSERT INTO ".$this->disputes." (leaveID, remarks, status)
-                VALUES ('$leaveID', '$remarks', 'Pending')";
+                INSERT INTO ".$this->disputes." (leaveID, reason, status)
+                VALUES ('$leaveID', '$reason', 'Pending')";
             return $fileDisputeLeave;
         }
 
-        public function addDispute_overtime($overtimeID, $remarks) {
+        public function addDispute_overtime($overtimeID, $reason) {
             $fileDisputeOvertime = "
-                INSERT INTO ".$this->disputes." (overtimeID, remarks, status)
-                VALUES ('$overtimeID', '$remarks', 'Pending')";
+                INSERT INTO ".$this->disputes." (overtimeID, reason, status)
+                VALUES ('$overtimeID', '$reason', 'Pending')";
             return $fileDisputeOvertime;
         }
 
@@ -1364,18 +1364,22 @@
 
         public function getAttendanceInfo($attendanceID) {
             $attendanceInfo = "
-                SELECT disputeID, empID, employeeID, firstName, lastName,
+                SELECT disputeID, empID, employee.employeeID, employee.firstName, employee.lastName,
                 DATE_FORMAT(dateFiled, '%M %d, %Y') AS dateFiled,
                 attendanceDate_timeIn AS date_timeIn, attendanceDate_timeOut AS date_timeOut,
                 DATE_FORMAT(attendanceDate_timeIn, '%M %d, %Y') AS attendanceDate_timeIn,
                 DATE_FORMAT(attendanceDate_timeOut, '%M %d, %Y') AS attendanceDate_timeOut,
                 attendanceTime_timeIn, attendanceTime_timeOut, lateMins, undertimeMins,
-                logTypeID_timeIn, logTypeID_timeOut, remarks, dispute.status
+                logTypeID_timeIn, logTypeID_timeOut, reason, dispute.status, remarks, 
+                CONCAT(reviewer.firstName, ' ', reviewer.lastName) AS reviewedBy,
+                DATE_FORMAT(reviewedAt, '%b %d, %Y %h:%i %p') AS reviewedAt
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeAttendance." AS disputeAttendance
                 ON dispute.attendanceID = disputeAttendance.attendanceID
                 INNER JOIN ".$this->employees." AS employee
                 ON disputeAttendance.empID = employee.id
+                LEFT JOIN ".$this->employees." AS reviewer
+                ON reviewer.id = dispute.reviewedBy
                 WHERE dispute.attendanceID = '$attendanceID'";
             return $attendanceInfo;
         }
@@ -1386,7 +1390,7 @@
                 DATE_FORMAT(dateFiled, '%M %d, %Y') AS dateFiled,
                 DATE_FORMAT(startDate, '%M %d, %Y') AS startDate,
                 DATE_FORMAT(endDate, '%M %d, %Y') AS endDate,
-                attachment, leaveType, disputeLeaves.leaveTypeID, remarks, 
+                attachment, leaveType, disputeLeaves.leaveTypeID, reason, remarks,
                 dispute.status, startDate AS effectivityStartDate, endDate AS effectivityEndDate
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeLeaves." AS disputeLeaves
@@ -1404,8 +1408,8 @@
                 SELECT disputeID, empID, employeeID, firstName, lastName,
                 DATE_FORMAT(dateFiled, '%M %d, %Y') AS dateFiled,
                 DATE_FORMAT(otDate, '%M %d, %Y') AS otDate,
-                otType, fromTime, toTime, remarks, dispute.status, 
-                otDate AS overtimeDate, dateFiled AS filedDate
+                otType, fromTime, toTime, reason, dispute.status, 
+                otDate AS overtimeDate, dateFiled AS filedDate, remarks
                 FROM ".$this->disputes." AS dispute
                 INNER JOIN ".$this->disputeOvertime." AS disputeOvertime
                 ON dispute.overtimeID = disputeOvertime.overtimeID
@@ -1415,29 +1419,44 @@
             return $overtimeDispute;
         }
 
-        public function fileOT($employeeID, $dateFiled, $otDate, $otType, $fromTime, $toTime, $remarks, $status, $isPaid) {
+        public function fileOT($employeeID, $dateFiled, $otDate, $otType, $fromTime, $toTime, $reason, $status, $isPaid, $remarks, $reviewedBy) {
             $fileOT = "
-                INSERT INTO ".$this->filedOT." (empID, dateFiled, otDate, otType, fromTime, toTime, remarks, status, isPaid)
-                VALUES ('$employeeID', '$dateFiled', '$otDate', '$otType', '$fromTime', '$toTime', '$remarks', '$status', '$isPaid')";
+                INSERT INTO ".$this->filedOT." (empID, dateFiled, otDate, otType, fromTime, toTime, reason, status, isPaid, remarks, reviewedBy, reviewedAt)
+                VALUES ('$employeeID', '$dateFiled', '$otDate', '$otType', '$fromTime', '$toTime', '$reason', '$status', '$isPaid', '$remarks', '$reviewedBy', CURRENT_TIMESTAMP)";
             return $fileOT;
         }
 
-        public function fileLeaveWithAttachment($employeeID, $leaveTypeID, $effectivityStartDate, $effectivityEndDate, $remarks, $status, $attachment, $isPaid) {
+        public function fileLeaveWithAttachment($employeeID, $leaveTypeID, $effectivityStartDate, $effectivityEndDate, $reason, $status, $attachment, $isPaid) {
             $fileLeave = "
-                INSERT INTO ".$this->leaves." (empID, dateFiled, leaveTypeID, effectivityStartDate, effectivityEndDate, remarks, status, attachment, isPaid)
-                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$leaveTypeID', '$effectivityStartDate', '$effectivityEndDate', '$remarks', '$status', '$attachment', '$isPaid')";
+                INSERT INTO ".$this->leaves." (empID, dateFiled, leaveTypeID, effectivityStartDate, effectivityEndDate, reason, status, attachment, isPaid)
+                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$leaveTypeID', '$effectivityStartDate', '$effectivityEndDate', '$reason', '$status', '$attachment', '$isPaid')";
             return $fileLeave;
         }
 
-        public function fileLeave($employeeID, $leaveTypeID, $effectivityStartDate, $effectivityEndDate, $remarks, $status, $isPaid) {
+        public function fileLeave($employeeID, $leaveTypeID, $effectivityStartDate, $effectivityEndDate, $reason, $status, $isPaid) {
             $fileLeave = "
-                INSERT INTO ".$this->leaves." (empID, dateFiled, leaveTypeID, effectivityStartDate, effectivityEndDate, remarks, status, attachment, isPaid)
-                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$leaveTypeID', '$effectivityStartDate', '$effectivityEndDate', '$remarks', '$status', NULL, '$isPaid')";
+                INSERT INTO ".$this->leaves." (empID, dateFiled, leaveTypeID, effectivityStartDate, effectivityEndDate, reason, status, attachment, isPaid)
+                VALUES ('$employeeID', CURRENT_TIMESTAMP, '$leaveTypeID', '$effectivityStartDate', '$effectivityEndDate', '$reason', '$status', NULL, '$isPaid')";
             return $fileLeave;
         }
 
-        public function updateDisputeStatus($disputeID, $status) {
-            $updateDisputeStatus = "UPDATE ".$this->disputes." SET status = '$status' WHERE disputeID = '$disputeID'";
+        public function addLeaveReviewDetails($leaveID, $reviewerBy, $remarks) {
+            $addLeaveReviewDetails = "
+                UPDATE ".$this->leaves." SET 
+                reviewedBy = '$reviewerBy', 
+                remarks = '$remarks',
+                reviewedAt = CURRENT_TIMESTAMP
+                WHERE requestID = '$leaveID'";
+            return $addLeaveReviewDetails;
+        }
+
+        public function updateDisputeStatus($disputeID, $status, $remarks, $reviewedBy) {
+            $updateDisputeStatus = "UPDATE ".$this->disputes." SET 
+            status = '$status', 
+            remarks = '$remarks',
+            reviewedBy = '$reviewedBy', 
+            reviewedAt = CURRENT_TIMESTAMP
+            WHERE disputeID = '$disputeID'";
             return $updateDisputeStatus;
         }
 
@@ -2702,7 +2721,7 @@
             // DELETE CURRENT PAYSLIP - RE-CALCULATE FUNCTION
             $this->dbConnect()->query($this->deletePayslip($payrollID));
 
-            function formatDate($date) {
+            function dateFormat($date) {
                 // GET CURRENT YEAR
                 $currentYear = date('Y');
 
@@ -2718,8 +2737,8 @@
             // GET PAYROLL CYCLE DETAILS
             $payrollCycleFrom_date = $this->dbConnect()->query("SELECT * FROM tbl_payrollcycle WHERE payrollCycleID = $payrollCycleID")->fetch_assoc()['payrollCycleFrom'];
             $payrollCycleTo_date = $this->dbConnect()->query("SELECT * FROM tbl_payrollcycle WHERE payrollCycleID = $payrollCycleID")->fetch_assoc()['payrollCycleTo'];
-            $payrollCycleFrom = formatDate($payrollCycleFrom_date);
-            $payrollCycleTo = formatDate($payrollCycleTo_date);
+            $payrollCycleFrom = dateFormat($payrollCycleFrom_date);
+            $payrollCycleTo = dateFormat($payrollCycleTo_date);
 
             $counter = 0;
 
@@ -3484,11 +3503,40 @@
             } 
         }
 
-        public function logBatchUpload($fileName, $uploadedBy_empID, $approvedRows, $errors, $totalRows, $status) {
-            $logBatchUpload = "
-                INSERT INTO ".$this->batchUpload." (fileName, timeStamp, uploadedBy_empID, approvedRows, errors, totalRows, status)
-                VALUES ('$fileName', CURRENT_TIMESTAMP(), '$uploadedBy_empID', '$approvedRows', '$errors', '$totalRows', '$status')";
-            return $logBatchUpload;
+        public function logBatchUpload($conn, $fileName, $uploadedBy_empID, $approvedRows, $errors, $totalRows, $status) {
+            $stmt = $conn->prepare("
+                INSERT INTO ".$this->batchUpload." 
+                (
+                    fileName, 
+                    timeStamp, 
+                    uploadedBy_empID, 
+                    approvedRows, 
+                    errors, 
+                    totalRows, 
+                    status
+                )
+                VALUES (?, CURRENT_TIMESTAMP(), ?, ?, ?, ?, ?)
+            "); 
+
+            if (!$stmt) {
+                throw new Exception("Failed to prepare statement: " . $conn->error);
+            }
+
+            $stmt->bind_param(
+                "siiiis",
+                $fileName, 
+                $uploadedBy_empID, 
+                $approvedRows, 
+                $errors, 
+                $totalRows, 
+                $status
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception("Failed to execute statement: " . $stmt->error);
+            }
+
+            return $stmt->insert_id;
         }
 
         public function logSchedUpload($fileName, $uploadedBy_empID, $approvedRows, $errors, $totalRows, $status) {

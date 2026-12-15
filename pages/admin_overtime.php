@@ -37,7 +37,7 @@
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">From</th>
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">To</th>
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Employee Name</th>
-                                <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose / Remarks</th>
+                                <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose / Reason</th>
                                 <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                             </tr>
                         </thead>
@@ -62,7 +62,7 @@
                                         $OT_fromTime = $otDetails['fromTime'];
                                         $OT_toTime = $otDetails['toTime'];
                                         $OT_employeeName = $otDetails['employeeName'];
-                                        $OT_remarks = $otDetails['remarks'];
+                                        $OT_reason = $otDetails['reason'];
                                         $OT_status = $otDetails['status'];
 
                                         $OT_dateFiled = formatDate($OT_dateFiled);
@@ -75,7 +75,7 @@
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_fromTime . "</td>";
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_toTime . "</td>";
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_employeeName . "</td>";
-                                        echo "<td class = ' whitespace-nowrap'>" . $OT_remarks . "</td>";
+                                        echo "<td class = ' whitespace-nowrap'>" . $OT_reason . "</td>";
                                         if ($OT_status == null) {
                                             echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Pending</p></td>";
                                         }
@@ -85,18 +85,6 @@
                                         else if ($OT_status == 0) {
                                             echo "<td><p class='inline-block bg-red-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Disapproved</p></td>";
                                         }
-                                        // if ($OT_status == null) {
-                                        //     echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Pending for 1st Approval</p></td>";
-                                        // }
-                                        // else if ($OT_status == 1) {
-                                        //     echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Pending for 2nd Approval</p></td>";
-                                        // }
-                                        // else if ($OT_status == 2) {
-                                        //     echo "<td><p class='inline-block bg-green-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Approved</p></td>";
-                                        // }
-                                        // else if ($OT_status == 0) {
-                                        //     echo "<td><p class='inline-block bg-red-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Disapproved</p></td>";
-                                        // }
                                     }
                                 }
                                 else if ($_SESSION['departmentID'] == 5){
@@ -110,7 +98,7 @@
                                         $OT_fromTime = $otDetails['fromTime'];
                                         $OT_toTime = $otDetails['toTime'];
                                         $OT_employeeName = $otDetails['employeeName'];
-                                        $OT_remarks = $otDetails['remarks'];
+                                        $OT_reason = $otDetails['reason'];
                                         $OT_status = $otDetails['status'];
 
                                         echo "<tr data-id='" . $OT_id . "' class='filedOTview cursor-pointer'>";
@@ -120,7 +108,7 @@
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_fromTime . "</td>";
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_toTime . "</td>";
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_employeeName . "</td>";
-                                        echo "<td class = ' whitespace-nowrap'>" . $OT_remarks . "</td>";
+                                        echo "<td class = ' whitespace-nowrap'>" . $OT_reason . "</td>";
                                         if ($OT_status == null) {
                                             echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Pending</p></td>";
                                         }
@@ -143,7 +131,7 @@
                                         $OT_fromTime = $otDetails['fromTime'];
                                         $OT_toTime = $otDetails['toTime'];
                                         $OT_employeeName = $otDetails['employeeName'];
-                                        $OT_remarks = $otDetails['remarks'];
+                                        $OT_reason = $otDetails['reason'];
                                         $OT_status = $otDetails['status'];
 
                                         echo "<tr data-id='" . $OT_id . "' class='filedOTview cursor-pointer'>";
@@ -153,7 +141,7 @@
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_fromTime . "</td>";
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_toTime . "</td>";
                                         echo "<td class = ' whitespace-nowrap'>" . $OT_employeeName . "</td>";
-                                        echo "<td class = ' whitespace-nowrap'>" . $OT_remarks . "</td>";
+                                        echo "<td class = ' whitespace-nowrap'>" . $OT_reason . "</td>";
                                         if ($OT_status == null) {
                                             echo "<td><p class='inline-block bg-yellow-500 text-white px-3 py-1 my-auto rounded-full text-sm'>Pending</p></td>";
                                         }
@@ -254,7 +242,7 @@
                             
                             <div class="row g-3 mb-1">
                                 <div class="col-12">
-                                    <label for="viewPurpose">Purpose/Remarks:</label>
+                                    <label for="viewPurpose">Purpose / Reason:</label>
                                 </div>
                             </div>
 
@@ -262,7 +250,37 @@
                                 <div class="col-12">
                                     <textarea type="text" id="viewPurpose" name="viewPurpose" placeholder="Purpose" rows="3" class="form-control" disabled readonly></textarea>
                                 </div>
-                            </div>                            
+                            </div>    
+                            
+                            <div class="row g-2 mb-2 reviewerSection">
+                                <div class="col-6">
+                                    <label for="viewReviewedBy">Reviewed By:</label>
+                                </div>
+                                <div class="col-6">
+                                    <label for="viewReviewedAt">Reviewed At:</label>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-2 reviewerSection">
+                                <div class="col-6">
+                                    <input type="text" class="form-control" id="viewReviewedBy" disabled>
+                                </div>
+                                <div class="col-6">
+                                    <input type="text" class="form-control" id="viewReviewedAt" disabled>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-1 reviewerSection">
+                                <div class="col-12">
+                                    <label for="viewRemarks">Remarks:</label>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-2 reviewerSection">
+                                <div class="col-12">
+                                    <input type="text" class="form-control" id="viewRemarks" disabled>
+                                </div>
+                            </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-success approveOT" id="approveOT">Approve</button>
@@ -356,13 +374,13 @@
                                 
                                 <div class="row g-3 mb-2">
                                     <div class="col-12">
-                                        <label for="purpose">Purpose / Remarks:</label>
+                                        <label for="purpose">Purpose / Reason:</label>
                                     </div>
                                 </div>
 
                                 <div class="row g-3 mb-2">
                                     <div class="col-12">
-                                        <textarea type="text" id="purpose" name="purpose" placeholder="Purpose / Remarks" rows="3" class="form-control" required></textarea>
+                                        <textarea type="text" id="purpose" name="purpose" placeholder="Purpose / Reason" rows="3" class="form-control" required></textarea>
                                     </div>
                                 </div>
                             </div>

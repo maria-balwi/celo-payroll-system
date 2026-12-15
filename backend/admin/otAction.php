@@ -8,8 +8,23 @@
     $action = $_POST['action'];
     $isPaid = $_POST['isPaid'];
 
+    // LOCATION
+    $latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
     if ($action == "approve") {
-        mysqli_query($conn, $employees->approveFiledOT($ot_id, $isPaid));
+        $remarks = "Approved by " . $_SESSION['employeeName'];
+        $reviewedBy = $_SESSION['id'];
+        mysqli_query($conn, $employees->approveFiledOT($ot_id, $isPaid, $remarks, $reviewedBy));
 
         // GET AFFECTED USER
         $query = mysqli_query($conn, $employees->viewOTInfo($ot_id));
@@ -20,7 +35,7 @@
         $at_empID = $_SESSION['id'];
         $at_module = "Admin - OT Form";
         $at_action = "Approved Request";
-        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID));
+        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID, $latitude, $longitude, $accuracy));
 
         // ERROR MESSAGE
         $em = "OT Form Approved Successfully";
@@ -29,7 +44,9 @@
     }
 
     else if ($action == "disapprove") {
-        mysqli_query($conn, $employees->disapproveFiledOT($ot_id));
+        $remarks = "Disapproved by " . $_SESSION['employeeName'];
+        $reviewedBy = $_SESSION['id'];
+        mysqli_query($conn, $employees->disapproveFiledOT($ot_id, $remarks, $reviewedBy));
 
         // GET AFFECTED USER
         $query = mysqli_query($conn, $employees->viewOTInfo($ot_id));
@@ -40,7 +57,7 @@
         $at_empID = $_SESSION['id'];
         $at_module = "Admin - OT Form";
         $at_action = "Disapproved Request";
-        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID));
+        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $at_affectedEmpID, $latitude, $longitude, $accuracy));
 
         // ERROR MESSAGE
         $em = "OT Form Disapproved Successfully";

@@ -28,6 +28,12 @@
                     
                     $em = "Changed Password Successfully";
                     $error = array('error' => 0, 'em' => $em);
+
+                    // AUDIT TRAIL
+                    $at_empID = $_SESSION['id'];
+                    $at_module = "Profile";
+                    $at_action = "Changed Password";
+                    mysqli_query($conn, $employees->auditTrailChangePassword($at_empID, $at_module, $at_action));
                 }
                 else 
                 {

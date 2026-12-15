@@ -67,9 +67,9 @@ $(document).ready(function() {
 
         e.preventDefault();
 
+        let addHoliday = new FormData();
         var holidayName = $("#holidayName").val();
         var dateFrom = $("#dateFrom").val();
-        // var dateTo = $("#dateTo").val();
         var holidayType = $("#holidayType").val();
 
         if (holidayName == '' || dateFrom == '' || holidayType == '') {
@@ -87,14 +87,37 @@ $(document).ready(function() {
                 cancelButtonColor: '#6c757d',
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
-            }).then((result) => {
-                if (result.isConfirmed) {
+            }).then(async (result) => {
+                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                let loc;
+                try {
+                    loc = await getLocation();
+                } catch (err) {
+                    hideUpdateEmployeeSpinner();
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Location required",
+                        text: "Please allow location access to update employee information.",
+                    });
+                    return;
+                }
 
+                addHoliday.append("latitude", loc.lat);
+                addHoliday.append("longitude", loc.lng);
+                addHoliday.append("accuracy", loc.acc);
+
+                addHoliday.append("holidayName", holidayName);
+                addHoliday.append("dateFrom", dateFrom);
+                addHoliday.append("holidayType", holidayType);
+                addHoliday.append("action", 'add');
+
+                if (result.isConfirmed) {
                     $.ajax({
                         type: "POST",
-                        url: "../backend/admin/addHoliday.php",
-                        data: $(this).serialize(),
-                        cache: false,
+                        url: "../backend/admin/holidayAction.php",
+                        data: addHoliday,
+                        contentType: false,
+                        processData: false,
                         success: function (res) {
                             const data = JSON.parse(res);
                             var message = data.em;
@@ -148,7 +171,6 @@ $(document).ready(function() {
                     $('#viewHolidayID').val(res.data.holidayID);
                     $('#view_holidayName').val(res.data.holidayName);
                     $('#view_dateFrom').val(displayDate(res.data.dateFrom));
-                    // $('#view_dateTo').val(displayDate(res.data.dateTo));
                     $('#view_holidayType').val(res.data.type);
                     $('#viewHolidayModal').modal('show');
                 }
@@ -204,14 +226,32 @@ $(document).ready(function() {
                             confirmButtonColor: '#28a745',
                             confirmButtonText: 'Yes',
 
-                        }).then((result) => {
+                        }).then(async (result) => {
+                            // GET LOCATION (getLocation() returns { lat, lng, acc })
+                            let loc;
+                            try {
+                                loc = await getLocation();
+                            } catch (err) {
+                                hideUpdateEmployeeSpinner();
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Location required",
+                                    text: "Please allow location access to update employee information.",
+                                });
+                                return;
+                            }
+
                             if (result.isConfirmed) {
 
                                 $.ajax({
-                                    url: "../backend/admin/deleteHoliday.php",
+                                    url: "../backend/admin/holidayAction.php",
                                     type: 'POST',
                                     data: {
-                                        id_holiday: id_holiday
+                                        id_holiday: id_holiday, 
+                                        action: 'delete', 
+                                        latitude: loc.lat,
+                                        longitude: loc.lng, 
+                                        accuracy: loc.acc
                                     },
                                     cache: false,
                                     success: function(data) {
@@ -239,6 +279,7 @@ $(document).ready(function() {
         
         e.preventDefault();
 
+        let updateHoliday = new FormData();
         var updateHolidayID = $("#updateHolidayID").val();
         var updateHolidayName = $("#updateHolidayName").val();
         var updateHolidayType = $("#updateHolidayType").val();
@@ -264,14 +305,39 @@ $(document).ready(function() {
                 confirmButtonColor: '#28a745',
                 confirmButtonText: 'Yes',
 
-            }).then((result) => {
+            }).then(async (result) => {
+                // GET LOCATION (getLocation() returns { lat, lng, acc })
+                let loc;
+                try {
+                    loc = await getLocation();
+                } catch (err) {
+                    hideUpdateEmployeeSpinner();
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Location required",
+                        text: "Please allow location access to update employee information.",
+                    });
+                    return;
+                }
+
+                updateHoliday.append("latitude", loc.lat);
+                updateHoliday.append("longitude", loc.lng);
+                updateHoliday.append("accuracy", loc.acc);
+
+                updateHoliday.append("updateHolidayID", updateHolidayID);
+                updateHoliday.append("updateHolidayName", updateHolidayName);
+                updateHoliday.append("updateDateFrom", updateDateFrom);
+                updateHoliday.append("updateHolidayType", updateHolidayType);
+                updateHoliday.append("action", 'update');
+
                 if (result.isConfirmed) {
 
                     $.ajax({
-                        url: '../backend/admin/updateHoliday.php',
+                        url: '../backend/admin/holidayAction.php',
                         type: 'POST',
-                        data: $(this).serialize(),
-                        cache: false,
+                        data: updateHoliday,
+                        contentType: false,
+                        processData: false,
                         success: function(res) {
                             const data = JSON.parse(res);
                             if (data.error == 0) {

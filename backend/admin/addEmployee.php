@@ -5,6 +5,7 @@
 
     $lastName = $_POST['lastName'];
     $firstName = $_POST['firstName'];
+    $middleName = $_POST['middleName'] == "" ? NULL : $_POST['middleName'];
     $gender = $_POST['gender'];
     $civilStatus = $_POST['civilStatus'];
     $address = $_POST['address'];
@@ -31,12 +32,9 @@
     if (isset($_POST['hourlyRate'])) {
         $hourlyRate = $_POST['hourlyRate'] == '' ? 0.0 : $_POST['hourlyRate'];
     }
-    if (isset($_POST['teamID'])) {
-        $teamID = $_POST['teamID'];
-    }
-    else {
-        $teamID = NULL;
-    }
+    
+    $teamID = $_POST['teamID'];
+    $teamID = ($teamID === null || $teamID === '') ? NULL : (int)$teamID;
     $vacationLeaves = $_POST['vacationLeaves'];
     $sickLeaves = $_POST['sickLeaves'];
 
@@ -202,6 +200,19 @@
         $wo_sun = 0;
     }
 
+    // LOCATION
+    $latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
     // PENDING TO GET ID
     $designationQuery = mysqli_query($conn, $employees->viewDesignation());
     while ($designationDetails = mysqli_fetch_array($designationQuery)) {
@@ -227,71 +238,133 @@
         $em = "Employee ID already exists on the system!";
         $error = array('error' => 1, 'em' => $em);
     }
-    else {
-        if ($employmentStatus == "Regular")
-        {
-            // ADD REGULAR EMPLOYEE
-            $dateRegularized = new DateTime($dateHired);
-            $dateRegularized->modify('+6 months');
-            $dateRegularized = $dateRegularized->format('Y-m-d');
-            mysqli_query($conn, $employees->addNewEmployee_reg($lastName, $firstName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID, $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired, $dateRegularized));
-        }
-        else 
-        {
-            // ADD PROBATIONARY EMPLOYEE
-            mysqli_query($conn, $employees->addNewEmployee_prob($lastName, $firstName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID, $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired));
-        }
+    // else {
+    //     $lastID;
+    //     if ($employmentStatus == "Regular")
+    //     {
+    //         // ADD REGULAR EMPLOYEE
+    //         $dateRegularized = new DateTime($dateHired);
+    //         $dateRegularized->modify('+6 months');
+    //         $dateRegularized = $dateRegularized->format('Y-m-d');
+    //         $lastID = $employees->addNewEmployee_reg($conn, $lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID, $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired, $dateRegularized);
+    //     }
+    //     else 
+    //     {
+    //         // ADD PROBATIONARY EMPLOYEE
+    //         $lastID = $employees->addNewEmployee_prob($conn, $lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID, $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired);
+    //     }
 
-        $lastIDQuery = mysqli_query($conn, $employees->viewLastEmployee());
-        $lastIDResult = mysqli_fetch_array($lastIDQuery);
-        $lastID = $lastIDResult['id'];
+    //     // $lastIDQuery = mysqli_query($conn, $employees->viewLastEmployee());
+    //     // $lastIDResult = mysqli_fetch_array($lastIDQuery);
+    //     // $lastID = $lastIDResult['id'];
 
-        mysqli_query($conn, $employees->addEmployeeRequirements($lastID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney));
-        mysqli_query($conn, $employees->addEmployeeWeekOff($lastID, $wo_mon, $wo_tue, $wo_wed, $wo_thu, $wo_fri, $wo_sat, $wo_sun));
+    //     $employees->addEmployeeRequirements($conn, $lastID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney);
+    //     $employees->addEmployeeWeekOff($conn, $lastID, $wo_mon, $wo_tue, $wo_wed, $wo_thu, $wo_fri, $wo_sat, $wo_sun);
         
-        $lastIDQuery = mysqli_query($conn, $employees->viewLastEmployee());
-        $lastIDResult = mysqli_fetch_array($lastIDQuery);
-        $lastID = $lastIDResult['id'];
+    //     // $lastIDQuery = mysqli_query($conn, $employees->viewLastEmployee());
+    //     // $lastIDResult = mysqli_fetch_array($lastIDQuery);
+    //     // $lastID = $lastIDResult['id'];
 
-        // AUDIT TRAIL
-        $at_empID = $_SESSION['id'];
-        $at_module = "Admin - Employee List";
-        $at_action = "Added New Employee";
-        mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $lastID));
+    //     // AUDIT TRAIL
+    //     $at_empID = $_SESSION['id'];
+    //     $at_module = "Admin - Employee List";
+    //     $at_action = "Added New Employee";
+    //     mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $lastID, $latitude, $longitude, $accuracy));
 
 
-        if (isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
-            // DIRECTORY TO SAVE UPLOADED PHOTO
-            $uploadDir = __DIR__ . '/../../assets/images/profiles/';
+    //     // if (isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
+    //     //     // DIRECTORY TO SAVE UPLOADED PHOTO
+    //     //     $uploadDir = __DIR__ . '/../../assets/images/profiles/';
 
-            // CHECK THE DIRECTORY FOLDER IF EXISTING, IF NOT CREATES IT
-            if (!file_exists($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
+    //     //     // CHECK THE DIRECTORY FOLDER IF EXISTING, IF NOT CREATES IT
+    //     //     if (!file_exists($uploadDir)) {
+    //     //         mkdir($uploadDir, 0755, true);
+    //     //     }
+
+    //     //     // GENERATE NEW FILE NAME
+    //     //     $modified_employeeID = str_replace("-", "", $employeeID);
+    //     //     $newFileName = $modified_employeeID . '.png';
+    //     //     $uploadFile = $uploadDir . $newFileName;
+
+    //     //     $allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+    //     //     if (in_array($_FILES['photo']['type'], $allowedTypes)) {
+    //     //         if (move_uploaded_file($_FILES['photo']['tmp_name'], $uploadFile)) {
+    //     //             $em = "Employee Added Successfully";
+    //     //             $error = ['error' => 0, 'id' => $lastID, 'em' => $em];
+    //     //         } else {
+    //     //             $em = "Failed to move uploaded file.";
+    //     //             $error = ['error' => 2, 'em' => $em];
+    //     //         }
+    //     //     } else {
+    //     //         $em = "Invalid file type";
+    //     //         $error = ['error' => 2, 'em' => $em];
+    //     //     }
+    //     // } else {
+    //     //     $em = "No file uploaded.";
+    //     //     $error = ['error' => 2, 'em' => $em];
+    //     // }
+
+    // }
+    else {
+        $uploadDir = __DIR__ . '/../../assets/images/profiles/';    
+        $lastID; 
+
+        try {
+            if (!isset($_FILES['photo']) || $_FILES['photo']['error'] === UPLOAD_ERR_NO_FILE) {
+                throw new Exception("No file uploaded.");
             }
 
-            // GENERATE NEW FILE NAME
-            $modified_employeeID = str_replace("-", "", $employeeID);
-            $newFileName = $modified_employeeID . '.png';
-            $uploadFile = $uploadDir . $newFileName;
+            $conn->begin_transaction();
 
-            $allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-            if (in_array($_FILES['photo']['type'], $allowedTypes)) {
-                if (move_uploaded_file($_FILES['photo']['tmp_name'], $uploadFile)) {
-                    $em = "Employee Added Successfully";
-                    $error = ['error' => 0, 'id' => $lastID, 'em' => $em];
-                } else {
-                    $em = "Failed to move uploaded file.";
-                    $error = ['error' => 2, 'em' => $em];
-                }
-            } else {
-                $em = "Invalid file type";
-                $error = ['error' => 2, 'em' => $em];
+            if ($employmentStatus == "Regular")
+            {
+                // ADD REGULAR EMPLOYEE
+                $dateRegularized = new DateTime($dateHired);
+                $dateRegularized->modify('+6 months');
+                $dateRegularized = $dateRegularized->format('Y-m-d');
+                $lastID = $employees->addNewEmployee_reg($conn, $lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID, $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired, $dateRegularized);
             }
-        } else {
-            $em = "No file uploaded.";
+            else
+            {
+                // ADD PROBATIONARY EMPLOYEE
+                $lastID = $employees->addNewEmployee_prob($conn, $lastName, $firstName, $middleName, $gender, $civilStatus, $address, $dateOfBirth, $placeOfBirth, $sss, $pagIbig, $philhealth, $tin, $emailAddress, $employeeID, $mobileNumber, $departmentID, $designationID, $shiftID, $teamID, $basicPay, $dailyRate, $hourlyRate, $vacationLeaves, $sickLeaves, $employmentStatus, $dateHired);
+            }
+
+            $employees->addEmployeeRequirements($conn, $lastID, $req_sss, $req_pagIbig, $req_philhealth, $req_tin, $req_nbi, $req_medicalExam, $req_2x2pic, $req_vaccineCard, $req_psa, $req_validID, $req_helloMoney);
+            $employees->addEmployeeWeekOff($conn, $lastID, $wo_mon, $wo_tue, $wo_wed, $wo_thu, $wo_fri, $wo_sat, $wo_sun);
+
+            // AUDIT TRAIL
+            $at_empID = $_SESSION['id'];
+            $at_module = "Admin - Employee List";
+            $at_action = "Added New Employee";
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $lastID, $latitude, $longitude, $accuracy));
+
+            // VALIDATE + SAVE PHOTO (any failure throws and rolls everything back)
+            $employees->saveProfileImage($_FILES['photo'], $uploadDir, $employeeID);
+
+            $conn->commit();
+
+            $error = ['error' => 0, 'id' => $lastID, 'em' => "Employee Added Successfully"];
+        } catch (Exception $e) {
+            $conn->rollback();
+            error_log("addEmployee: " . $e->getMessage());
+
+            $safeMessages = [
+                "No file uploaded.",
+                "Image upload failed.",
+                "Image must be 5 MB or smaller.",
+                "Only JPEG and PNG images are allowed.",
+                "Uploaded file is not a valid image.",
+                "Image dimensions are too large.",
+                "Unable to process image.",
+                "Failed to save the image.",
+            ];
+            $em = in_array($e->getMessage(), $safeMessages, true)
+                ? $e->getMessage()
+                : "Failed to add employee. Please try again.";
+
             $error = ['error' => 2, 'em' => $em];
         }
-
     }
 
     echo json_encode($error);

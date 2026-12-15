@@ -116,6 +116,9 @@
                 <a href="../pages/admin_disputes.php" class="block py-2.5 px-4 text-white rounded transition duration-200 hover:bg-gray-700 no-underline hover:text-white hover:no-underline">
                     Disputes
                 </a>
+                <a href="../pages/admin_notifications.php" class="block py-2.5 px-4 text-white rounded transition duration-200 hover:bg-gray-700 no-underline hover:text-white hover:no-underline">
+                    Memo
+                </a>
                 <?php }
                     if ($_SESSION['levelID'] == '2' && $_SESSION['activated'] == 1) { // TEAM LEAD & IT SUPERVISOR & MANAGER LEVEL
                 ?>
@@ -194,41 +197,36 @@
         <div class="flex-1 flex-col overflow-auto">
             
             <!-- Navbar inside Main Content -->
-            <div class="bg-white p-4 flex justify-between items-center shadow md:flex">
-                <button onclick="toggleSidebar()" class="text-gray-800">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                </button>
+            <div class="bg-white p-4 grid grid-cols-3 items-center shadow">
+                <div></div>
 
-                <div class="text-2xl font-bold px-2">Celo Business Solutions Incorporated</div>
+                <div class="text-2xl font-bold px-2 text-center">Celo Business Solutions Incorporated</div>
 
-                <div class="relative">
+                <div class="relative flex items-center justify-end">
+                    <a href="../pages/user_faqs.php" class="text-gray-800 no-underline font-semibold hover:text-gray-800 hover:no-underline mr-8">FAQs</a>
+
                     <!-- Bell (clickable) -->
                     <button id="notifBtn" type="button" class="relative align-middle text-gray-800 mr-2">
                         <i class="bi bi-bell text-2xl"></i>
-
-                        <!-- badge -->
                         <span id="notifCount"
                             class="absolute -top-1 -right-2 bg-red-600 text-white text-[10px] rounded-full px-1 py-0 hidden">
                             0
                         </span>
                     </button>
 
-                    <!-- Notifications dropdown (hidden by default) -->
+                    <!-- Notifications dropdown (unchanged) -->
                     <div id="notifDropdown"
-                        class="absolute right-0 mt-2 w-80 bg-white rounded-md shadow-lg hidden z-50 overflow-hidden">
+                        class="absolute right-0 top-full mt-2 w-80 bg-white rounded-md shadow-lg hidden z-50 overflow-hidden">
                         <div class="px-4 py-2 font-semibold border-b">Notifications</div>
                         <div id="notifList" class="max-h-80 overflow-auto" style="max-height: 200px;">
                             <div class="px-4 py-3 text-sm text-gray-500">Loading...</div>
                         </div>
-                        <!-- <div class="px-4 py-2 text-xs text-gray-500 border-t text-center">
-                            Showing latest 3
-                        </div> -->
                     </div>
-            
-                    <button onclick="toggleDropdown()" class=" text-gray-800 font-bold px-4 py-2">
-                        <?php echo $_SESSION['employeeName']; ?> 
+
+                    <button onclick="toggleDropdown()" class="text-gray-800 font-bold px-4 py-2">
+                        <?php echo $_SESSION['employeeName']; ?>
                     </button>
-                    <div id="dropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg hidden">
+                    <div id="dropdown" class="absolute right-0 top-full mt-2 w-48 bg-white rounded-md shadow-lg hidden z-50">
                         <a href="../pages/profile.php" class="block px-4 py-2 text-gray-800 hover:text-gray-800 no-underline hover:bg-gray-200 hover:no-underline">Profile</a>
                         <a class="block px-4 py-2 text-gray-800 no-underline hover:bg-gray-200" id="btnLogout">Logout</a>
                     </div>
@@ -277,6 +275,13 @@
                                             class="img-thumbnail rounded w-100"
                                             style="height: auto;">
                                     </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-2" id="message_container" style="display:none;">
+                                <div class="col-12">
+                                    <label for="view_caption">Message:</label>
+                                    <textarea class="form-control" id="view_caption" rows="4" disabled readonly></textarea>
                                 </div>
                             </div>
                         </div>
@@ -383,6 +388,9 @@
                         return;
                     }
 
+                    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+                                .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
                     let html = '';
                     items.forEach(item => {
                         const isNew = item.is_read === 0;
@@ -391,12 +399,13 @@
                             <button type="button"
                                     class="notifView w-full text-left px-4 py-3 hover:bg-gray-100 border-b"
                                     data-id="${item.notificationID}"
-                                    data-photo="${item.photo_path}"
+                                    data-photo="${esc(item.photo_path)}"
+                                    data-caption="${esc(item.caption)}"
                                     data-date="${item.created_at}"
-                                    data-title="${item.title}"
+                                    data-title="${esc(item.title)}"
                                     data-bs-toggle="modal" data-bs-target="#viewNotifModal">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-semibold text-sm">${item.title}</span>
+                                    <span class="font-semibold text-sm">${esc(item.title)}</span>
                                     ${isNew ? '<span class="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full">new</span>' : ''}
                                 </div>
                                 <div class="text-xs text-gray-500 mt-1">${formatDateTime(item.created_at)}</div>
@@ -408,7 +417,7 @@
                 });
             }
 
-            // open/close notif dropdown
+            // OPEN-CLOSE NOTIFICATION DROPDOWN
             $('#notifBtn').on('click', function (e) {
                 e.stopPropagation();
 
@@ -424,16 +433,26 @@
 
             // VIEW NOTIF MODAL - UPON CLICKING ITEM IN NOTIF LIST DROPDOWN
             $(document).on("click", ".notifView", function () {
-                const id = $(this).data("id");
-                const photo = $(this).data("photo");
-                const date = $(this).data("date");
-                const title = $(this).data("title");
+                const id      = $(this).data("id");
+                const photo   = $(this).attr("data-photo") || "";
+                const caption = $(this).attr("data-caption") || "";
+                const date    = $(this).data("date");
+                const title   = $(this).attr("data-title");
 
-                // ASSIGN TO MODAL
                 $("#view_notificationID").val(id);
-                $("#view_dateCreated").val(formatDateTime(date)); 
-                $("#view_title").val(title); 
-                $("#view_profilePhoto").attr("src", photo);
+                $("#view_dateCreated").val(formatDateTime(date));
+                $("#view_title").val(title);
+
+                if (photo) {
+                    $("#view_profilePhoto").attr("src", photo);
+                    $("#photo_container").show();
+                } else {
+                    $("#view_profilePhoto").attr("src", "");
+                    $("#photo_container").hide();
+                }
+
+                $("#view_caption").val(caption);
+                $("#message_container").toggle(!!caption);
 
                 $.ajax({
                     url: "../backend/user/markNotifRead.php",
@@ -455,7 +474,7 @@
                 });
             });
 
-            // close dropdown if click outside
+            // CLOSE DROPDOWN IF CLICKED OUTSIDE
             $(document).on('click', function () {
                 $('#notifDropdown').addClass('hidden');
             });
@@ -466,8 +485,7 @@
                 }
             });
 
-
-            // init + polling
+            // INIT + POLLING
             loadNotifCount();
             setInterval(loadNotifCount, 10000);
 

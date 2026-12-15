@@ -332,8 +332,9 @@ $(document).ready(function () {
                                     showConfirmButton: false,
                                 }).then(() => {
                                     loadNotificationData(updateNotificationID);
-                                    $("#updateNotificationModal").modal("hide");
-                                    $("#viewNotificationModal").modal("show");
+                                    // $("#updateNotificationModal").modal("hide");
+                                    // $("#viewNotificationModal").modal("show");
+                                    window.location.reload();
                                 });
                             } else {
                                 var message = res.em;
