@@ -6,6 +6,19 @@
 
     $action = $_POST['action'];
 
+    // LOCATION
+    $latitude  = (isset($_POST['latitude'])  && $_POST['latitude']  !== '') ? (float)$_POST['latitude']  : null;
+    $longitude = (isset($_POST['longitude']) && $_POST['longitude'] !== '') ? (float)$_POST['longitude'] : null;
+    $accuracy  = (isset($_POST['accuracy'])  && $_POST['accuracy']  !== '') ? (float)$_POST['accuracy']  : null;
+
+    if ($latitude === null || $longitude === null
+        || $latitude < -90 || $latitude > 90
+        || $longitude < -180 || $longitude > 180) {
+        http_response_code(400);
+        echo 'Invalid location.';
+        exit();
+    }
+
     if ($action == "fileDispute") {
         $dataType = $_POST['dataType'];
         $empID = $_POST['empID'];
@@ -38,7 +51,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Dispute";
             $at_action = "Filed Attendance Dispute";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID, $latitude, $longitude, $accuracy));
 
             // ERROR MESSAGE
             $em = "Attendance Dispute Filed Successfully";
@@ -82,7 +95,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Dispute";
             $at_action = "Filed Leave Dispute";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID, $latitude, $longitude, $accuracy));
 
             // ERROR MESSAGE
             $em = "Leave Dispute Filed Successfully";
@@ -115,7 +128,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Dispute";
             $at_action = "Filed Overtime Dispute";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID, $latitude, $longitude, $accuracy));
 
             // GET LAST DISPUTE ID
             $lastIDQuery = mysqli_query($conn, $payroll->viewLastDisputeID());
@@ -156,17 +169,17 @@
 
             // INSERT INTO DTR TABLE
             if ($logType_timeIn == 2) { // LATE
-                mysqli_query($conn, $users->saveDTRLate($_SESSION['id'], $logTypeID, $shiftID, $currentDate, $currentTime, $lateMins, $latitude = null, $longitude = null, $accuracy = null));
+                mysqli_query($conn, $users->saveDTRLate($_SESSION['id'], $logTypeID, $shiftID, $currentDate, $currentTime, $lateMins, $latitude, $longitude, $accuracy));
             }
             else {
-                mysqli_query($conn, $users->saveDTR($empID, $logType_timeIn, $shiftID, $attendanceDate_timeIn, $attendanceTime_timeIn, $latitude = null, $longitude = null, $accuracy = null));
+                mysqli_query($conn, $users->saveDTR($empID, $logType_timeIn, $shiftID, $attendanceDate_timeIn, $attendanceTime_timeIn, $latitude, $longitude, $accuracy));
             }
             
             if ($logType_timeOut == 3) { // UNDERTIME
-                mysqli_query($conn, $users->saveDTRUndertime($empID, $logType_timeOut, $shiftID, $attendanceDate_timeOut, $attendanceTime_timeOut, $undertimeMins, $latitude = null, $longitude = null, $accuracy = null));
+                mysqli_query($conn, $users->saveDTRUndertime($empID, $logType_timeOut, $shiftID, $attendanceDate_timeOut, $attendanceTime_timeOut, $undertimeMins, $latitude, $longitude, $accuracy));
             }
             else {
-                mysqli_query($conn, $users->saveDTR($empID, $logType_timeOut, $shiftID, $attendanceDate_timeOut, $attendanceTime_timeOut, $latitude = null, $longitude = null, $accuracy = null));
+                mysqli_query($conn, $users->saveDTR($empID, $logType_timeOut, $shiftID, $attendanceDate_timeOut, $attendanceTime_timeOut, $latitude, $longitude, $accuracy));
             }
 
             // UPDATE DISPUTE STATUS
@@ -176,7 +189,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Dispute";
             $at_action = "Approved Attendance Dispute";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID, $latitude, $longitude, $accuracy));
 
             // ERROR MESSAGE
             $em = "Attendance Dispute Approved Successfully";
@@ -241,7 +254,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Dispute";
             $at_action = "Approved Leave Dispute";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID, $latitude, $longitude, $accuracy));
 
             // ERROR MESSAGE
             $em = "Leave Dispute Approved Successfully";
@@ -263,9 +276,10 @@
             $reason = $overtime['reason'];
             $status = 1;
             $remarks = "Approved by " . $_SESSION['employeeName'];
+            $reviewedBy = $_SESSION['id'];
             
             // INSERT INTO OVERTIME TABLE
-            mysqli_query($conn, $payroll->fileOT($empID, $dateFiled, $otDate, $otType, $fromTime, $toTime, $reason, $status, $isPaid));
+            mysqli_query($conn, $payroll->fileOT($empID, $dateFiled, $otDate, $otType, $fromTime, $toTime, $reason, $status, $isPaid, $remarks, $reviewedBy));
 
             // UPDATE ISPAID
             mysqli_query($conn, $payroll->updateOvertimeStatus($dispute['overtimeID'], $isPaid));
@@ -277,7 +291,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Dispute";
             $at_action = "Approved Overtime Dispute";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID, $latitude, $longitude, $accuracy));
             
             // ERROR MESSAGE
             $em = "Overtime Dispute Approved Successfully";
@@ -307,7 +321,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Dispute";
             $at_action = "Disapproved Attendance Dispute";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID, $latitude, $longitude, $accuracy));
 
             // ERROR MESSAGE
             $em = "Attendance Dispute Disapproved Successfully";
@@ -328,7 +342,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Dispute";
             $at_action = "Disapproved Leave Dispute";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID, $latitude, $longitude, $accuracy));
 
             // ERROR MESSAGE
             $em = "Leave Dispute Disapproved Successfully";
@@ -349,7 +363,7 @@
             $at_empID = $_SESSION['id'];
             $at_module = "Admin - Dispute";
             $at_action = "Disapproved Overtime Dispute";
-            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID));
+            mysqli_query($conn, $employees->auditTrail($at_empID, $at_module, $at_action, $empID, $latitude, $longitude, $accuracy));
 
             // ERROR MESSAGE
             $em = "Overtime Dispute Disapproved Successfully";

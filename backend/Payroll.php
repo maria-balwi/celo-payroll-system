@@ -1415,10 +1415,10 @@
             return $overtimeDispute;
         }
 
-        public function fileOT($employeeID, $dateFiled, $otDate, $otType, $fromTime, $toTime, $remarks, $status, $isPaid) {
+        public function fileOT($employeeID, $dateFiled, $otDate, $otType, $fromTime, $toTime, $reason, $status, $isPaid, $remarks, $reviewedBy) {
             $fileOT = "
-                INSERT INTO ".$this->filedOT." (empID, dateFiled, otDate, otType, fromTime, toTime, remarks, status, isPaid)
-                VALUES ('$employeeID', '$dateFiled', '$otDate', '$otType', '$fromTime', '$toTime', '$remarks', '$status', '$isPaid')";
+                INSERT INTO ".$this->filedOT." (empID, dateFiled, otDate, otType, fromTime, toTime, reason, status, isPaid, remarks, reviewedBy, reviewedAt)
+                VALUES ('$employeeID', '$dateFiled', '$otDate', '$otType', '$fromTime', '$toTime', '$reason', '$status', '$isPaid', '$remarks', '$reviewedBy', CURRENT_TIMESTAMP)";
             return $fileOT;
         }
 
